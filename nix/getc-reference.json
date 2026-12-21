@@ -1,0 +1,32 @@
+{
+  "client": "getc",
+  "revision": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+  "inputSha256": "2c4107213c5fa935ec526210d0140312266269161a7727ff9c0262cb6491e4ab",
+  "lockSha256": "886b62555e3dc1fcf03d9f6137311606333bca48f3f9ac861236fed852ee7cc4",
+  "sourceNar": "sha256-jrE+6JwdTxL7f+OcP3p+CXARai32iE7mjfFux4G0FhU=",
+  "vendorNar": "sha256-CovK1Nosr7GwW7EaWoPcipdSz9tOZy4d8eO+Cku5ikU=",
+  "derivation": "/nix/store/j9kdz6vcq8bpv8lvsyxgvfp21cj4wriq-getc-wasp-2619a5e.drv",
+  "output": "/nix/store/34xxgskkxpgwk4aysvi66rp0i5x5ljgh-getc-wasp-2619a5e",
+  "toolchain": "/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4",
+  "attempts": [
+    {
+      "completed": 1797655945,
+      "hashes": {
+        "fixtures": "b44d4baa4dc172ad1169e0ca9871256da4ebb9340bbd9935c4fc076931922270",
+        "getc": "ef13b138aa1b376b1469391d91a43edfbf03761de4b824efc2ed5080877f993b",
+        "nar": "0ea697e48e5a7ddaaea9ff8fcf344138a5baa33f46132de83f95745de477e4ba"
+      },
+      "id": "20261219T045143Z-1"
+    },
+    {
+      "completed": 1797655988,
+      "hashes": {
+        "fixtures": "b44d4baa4dc172ad1169e0ca9871256da4ebb9340bbd9935c4fc076931922270",
+        "getc": "ef13b138aa1b376b1469391d91a43edfbf03761de4b824efc2ed5080877f993b",
+        "nar": "0ea697e48e5a7ddaaea9ff8fcf344138a5baa33f46132de83f95745de477e4ba"
+      },
+      "id": "20261219T045143Z-2"
+    }
+  ],
+  "status": "reproduced"
+}

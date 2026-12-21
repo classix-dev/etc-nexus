@@ -1,9 +1,0 @@
-[submodule "hive"]
-	path = hive
-	url = https://github.com/IstoraMandiri/hive.git
-[submodule "core-geth"]
-	path = core-geth
-	url = https://github.com/IstoraMandiri/core-geth.git
-[submodule "nethermind-etc-plugin"]
-	path = nethermind-etc-plugin
-	url = https://github.com/IstoraMandiri/nethermind-etc-plugin.git

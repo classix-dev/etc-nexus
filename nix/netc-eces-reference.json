@@ -1,0 +1,38 @@
+{
+  "attempts": [
+    {
+      "completed": 1797672045,
+      "hashes": {
+        "fixtures": "48cc93773326a4cc06f1bbf36f2f032f78908f13992ffe6dba97448bb49e2a63",
+        "launcher": "4ee5192206dc75162ac37dcab204862fc224cb01e35dff818335948304089ffd",
+        "nar": "5d4067d2a63be8ff5a6baebaf5b642db43acfe1ac2a3ddc3023e6c26b00f5296"
+      },
+      "id": "20261219T091535Z-1"
+    },
+    {
+      "completed": 1797672118,
+      "hashes": {
+        "fixtures": "48cc93773326a4cc06f1bbf36f2f032f78908f13992ffe6dba97448bb49e2a63",
+        "launcher": "4ee5192206dc75162ac37dcab204862fc224cb01e35dff818335948304089ffd",
+        "nar": "5d4067d2a63be8ff5a6baebaf5b642db43acfe1ac2a3ddc3023e6c26b00f5296"
+      },
+      "id": "20261219T091535Z-2"
+    }
+  ],
+  "client": "netc",
+  "component": "eces",
+  "derivation": "/nix/store/5p6g44v8l2lb00qg706fqcb58lia9sa6-netc-eces-2.4.0-preview.drv",
+  "finished": 1797672118,
+  "inputSha256": "9ba12cbeab2a763f6e9ad9900fbf29f05f8fe5f9bf8e66b7307bf3a3a3afb0eb",
+  "lockSha256": "b2208b813fc8b02c129cc6ff7aa43faaaa2b7fad15162a9b929e1735e73859cf",
+  "nugetLock": "898f3d4adb04ce743430ba36bf626fe0692026ed9a1f095a0bffed7f55f698c7",
+  "output": "/nix/store/f9nqqhjx0bp6yh2y7f9ap8k6zk7x76qs-netc-eces-2.4.0-preview",
+  "pluginRevision": "b5555aa6bc7168ecbc352a22ee668a0e7b2e3115",
+  "revision": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+  "schema": 1,
+  "sourceNar": "sha256-5WIDHb1QW49a2AhKK3rmnAHYHcNtIyFokqtzWF/Y0Zs=",
+  "started": 1797671735,
+  "status": "reproduced",
+  "testLock": "055f7f6e37b955f588664bc950fa441309759ca57220b6e82b3cee5eb6daa75e",
+  "toolchain": "/nix/store/bynald5ns4d7dpm2453nz7blghagvxap-dotnet-sdk-wrapped-11.0.100"
+}

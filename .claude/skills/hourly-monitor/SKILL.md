@@ -30,7 +30,7 @@ Check Hive test progress, update documentation, and commit changes with a standa
 ps aux | grep -E 'hive.*--sim' | grep -v grep
 
 # Find recent logs
-/bin/ls -lt /workspaces/etc-nexus/hive/workspace/logs/details/ | head -5
+/bin/ls -lt "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/details/ | head -5
 ```
 
 ### Step 2: Gather Progress for Each Test Suite

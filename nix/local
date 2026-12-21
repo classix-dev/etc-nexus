@@ -1,0 +1,13 @@
+#!/bin/sh
+# Always select the offline file store explicitly. Reject daemon and remote URIs.
+set -eu
+store=${NEXUS_NIX_STORE:?Set NEXUS_NIX_STORE to an absolute local store root}
+case "$store" in
+  /*) ;;
+  *) echo "Expected an absolute store root" >&2; exit 1 ;;
+esac
+test -d "$store/nix/store" && test -w "$store" || {
+  echo "The selected store must exist and be writable" >&2
+  exit 1
+}
+exec nix --store "$store" --offline --option builders "" --option substituters "" "$@"

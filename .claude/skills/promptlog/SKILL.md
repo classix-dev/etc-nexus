@@ -197,7 +197,7 @@ Discussed requirements and created implementation plan. Decided on approach A ov
 ## Redaction Example
 
 Original prompt:
-> Check the server at 192.168.1.50 and look at /home/user/secrets/config.json, the token is ghp_abc123xyz and commit abcdef1234567890
+> Check the server at 192.0.2.50 and look at /example/private/config.json, the token is EXAMPLE_ONLY and commit abcdef1234567890
 
 Redacted:
 > Check the server at [redacted: IP address] and look at [redacted: file path], the token is [redacted: token] and commit [redacted: hash]

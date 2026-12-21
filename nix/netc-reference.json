@@ -1,0 +1,35 @@
+{
+  "attempts": [
+    {
+      "completed": 1797671533,
+      "hashes": {
+        "launcher": "526109c58280955d155c04d77d15bd120b792392a555b52e5646b675b98afb1a",
+        "nar": "2cc1f86ed6521fb0338b004fcdb088f7fbace1f09f18dc29cc4336f1d2e071c4",
+        "netc": "d334a61e3ae64387d75fc6ce8efc2e8329824cf354e7914264283ff7b81ebaac"
+      },
+      "id": "20261219T091101Z-1"
+    },
+    {
+      "completed": 1797671654,
+      "hashes": {
+        "launcher": "526109c58280955d155c04d77d15bd120b792392a555b52e5646b675b98afb1a",
+        "nar": "2cc1f86ed6521fb0338b004fcdb088f7fbace1f09f18dc29cc4336f1d2e071c4",
+        "netc": "d334a61e3ae64387d75fc6ce8efc2e8329824cf354e7914264283ff7b81ebaac"
+      },
+      "id": "20261219T091101Z-2"
+    }
+  ],
+  "client": "netc",
+  "derivation": "/nix/store/vs5b1kdjbpbcpav2d0hpxjmgng5x8vp8-nethermind-2.4.0-preview.drv",
+  "finished": 1797671654,
+  "inputSha256": "be41d2600e1b35a833b323b6123c7dd3658a2cd2d551a15169aa683db6e75718",
+  "lockSha256": "b2208b813fc8b02c129cc6ff7aa43faaaa2b7fad15162a9b929e1735e73859cf",
+  "nugetLock": "898f3d4adb04ce743430ba36bf626fe0692026ed9a1f095a0bffed7f55f698c7",
+  "output": "/nix/store/5vr2b4wzji5ln9lss0h33cy29289mqiy-nethermind-2.4.0-preview",
+  "revision": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+  "schema": 1,
+  "sourceNar": "sha256-5WIDHb1QW49a2AhKK3rmnAHYHcNtIyFokqtzWF/Y0Zs=",
+  "started": 1797671461,
+  "status": "reproduced",
+  "toolchain": "/nix/store/bynald5ns4d7dpm2453nz7blghagvxap-dotnet-sdk-wrapped-11.0.100"
+}

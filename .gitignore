@@ -1,0 +1,15 @@
+# Keep machine configuration, private run evidence and generated files local.
+.env
+.env.*
+.local/
+.outputs/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.log
+*.pem
+*.key
+result
+result-*
+/artifacts/
+/results/

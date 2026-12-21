@@ -1,0 +1,36 @@
+{
+  "attempts": [
+    {
+      "completed": 1797667623,
+      "hashes": {
+        "fukuii": "311200f17c5c8a0a29cea3d5e34a50d66be7b4eae30eee5ec9547ab2ed3e540d",
+        "launcher": "f1275671bfe81fd5dc558ab7a81d3e1afb1982c2f373a9961088a07fff337348",
+        "nar": "881abc83654ce865264537f26e21bd5adcaf74765f984445ccb6e675623b5ba7"
+      },
+      "id": "20261219T080623Z-1"
+    },
+    {
+      "completed": 1797667663,
+      "hashes": {
+        "fukuii": "311200f17c5c8a0a29cea3d5e34a50d66be7b4eae30eee5ec9547ab2ed3e540d",
+        "launcher": "f1275671bfe81fd5dc558ab7a81d3e1afb1982c2f373a9961088a07fff337348",
+        "nar": "881abc83654ce865264537f26e21bd5adcaf74765f984445ccb6e675623b5ba7"
+      },
+      "id": "20261219T080623Z-2"
+    }
+  ],
+  "client": "fukuii",
+  "compiler": "/nix/store/gc0d7yy1k48mhwdiwv7kdksvrgdkpy5b-fukuii-toolchain",
+  "derivation": "/nix/store/hr49wx2b1lqw27cr5c3v7hrvcwbanyij-fukuii-wasp-88fc548.drv",
+  "finished": 1797667663,
+  "inputSha256": "dfbfdbddb147020ec6514eaa62d862e73c68a10f80cf117ba56aa794cd9300cf",
+  "libraries": "/nix/store/7r7vj317nr5b7ihyidfcm559cn4lv5xf-fukuii-libs",
+  "lockSha256": "b2208b813fc8b02c129cc6ff7aa43faaaa2b7fad15162a9b929e1735e73859cf",
+  "output": "/nix/store/m4j9q0ffzyf3p2yc9cll9jzl6d4ynn2i-fukuii-wasp-88fc548",
+  "revision": "88fc5483737d23ad61dca233cb3b272102f6568d",
+  "schema": 1,
+  "sourceNar": "sha256-l9+57unpfV/zX14XNMHxzWkpJHET97QDQp+KnGVAnVg=",
+  "started": 1797667583,
+  "status": "reproduced",
+  "toolchain": "/nix/store/7vr6r0l33alqqkzk1pfc9722hx88x8i5-openjdk-headless-25.0.5.1+2"
+}

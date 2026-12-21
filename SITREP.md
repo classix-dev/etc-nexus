@@ -101,7 +101,7 @@ Early partial runs before the full 3-client suite was started.
 ## Commands Reference
 
 ```bash
-cd /workspaces/nexus/hive
+cd "${HIVE_SOURCE:?}"
 export PATH=$PATH:/usr/local/go/bin
 
 # Smoke tests

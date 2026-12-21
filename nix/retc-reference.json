@@ -1,0 +1,37 @@
+{
+  "adapter": "ac854db2e36b15b71867fa122f04f02757484988390d181fc700be4e7d1d9e2c",
+  "attempts": [
+    {
+      "completed": 1797674496,
+      "hashes": {
+        "fixtures": "f410fbf051acd54133434a312a77e830f1a93f0404c2742483b5dbb10bdb9c27",
+        "nar": "01f8a45b97a97d120f5ce8c85620a10a4146cec53afa279737a9379207de494d",
+        "retc": "f163356224a636524d14e11f4b5f65e96df41984677ae81bbbf54a9f8a66f2c3"
+      },
+      "id": "20261219T095630Z-1"
+    },
+    {
+      "completed": 1797674753,
+      "hashes": {
+        "fixtures": "f410fbf051acd54133434a312a77e830f1a93f0404c2742483b5dbb10bdb9c27",
+        "nar": "01f8a45b97a97d120f5ce8c85620a10a4146cec53afa279737a9379207de494d",
+        "retc": "f163356224a636524d14e11f4b5f65e96df41984677ae81bbbf54a9f8a66f2c3"
+      },
+      "id": "20261219T095630Z-2"
+    }
+  ],
+  "cargoLock": "69bc3b71852302ff2a97a2dea9a9cdc0701aac1db3fd2aebd526579f73990f7e",
+  "client": "retc",
+  "derivation": "/nix/store/i0v40z0690my178gilihv39xdpq1m7wh-retc-unstable-00edc10.drv",
+  "finished": 1797674753,
+  "inputSha256": "194489dba130661d0cfd176b3c7bcdfedf04d17aea1a3310278e4b73bdee29ae",
+  "lockSha256": "b2208b813fc8b02c129cc6ff7aa43faaaa2b7fad15162a9b929e1735e73859cf",
+  "output": "/nix/store/74lfsir3jk14ai8chb2jgylsi5jwkxjz-retc-unstable-00edc10",
+  "patch": "77708c8d48d50e8d166aae9ab6c4e4741f108b083a3b10e6b6bb9d53157d3c77",
+  "revision": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
+  "schema": 1,
+  "sourceNar": "sha256-6hVwx33ej9s/idVBQgtASP8bFw/R/o6N0Rt1zOOZOTY=",
+  "started": 1797674190,
+  "status": "reproduced",
+  "toolchain": "/nix/store/y7wpaxmy9k12rn4xk6xqccp04qascnga-rustc-wrapper-1.99.1"
+}

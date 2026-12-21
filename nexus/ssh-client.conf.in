@@ -1,0 +1,24 @@
+# Review template only. Render offline after independent key enrollment.
+Host @GUEST_ALIAS@
+    HostName @PRIVATE_LAB_ADDRESS@
+    HostKeyAlias @GUEST_ALIAS@
+    User @JOB_USER@
+    IdentityFile @DEDICATED_DEV_KEY@
+    IdentityAgent none
+    IdentitiesOnly yes
+    BatchMode yes
+    PreferredAuthentications publickey
+    StrictHostKeyChecking yes
+    UserKnownHostsFile @PINNED_LAB_HOST_KEYS@
+    GlobalKnownHostsFile /dev/null
+    UpdateHostKeys no
+    VerifyHostKeyDNS no
+    ClearAllForwardings yes
+    ForwardAgent no
+    ForwardX11 no
+    Tunnel no
+    RequestTTY no
+    ControlMaster no
+    ControlPath none
+    ProxyCommand none
+    ProxyJump none

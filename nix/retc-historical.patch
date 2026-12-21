@@ -1,0 +1,1083 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 2f782ad..c843b5d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2886,12 +2886,16 @@ dependencies = [
+  "etc-consensus",
+  "etc-evm",
+  "evm2",
++ "evm2-macros",
+  "reth-chainspec",
+  "reth-consensus",
++ "reth-consensus-common",
+  "reth-db",
+  "reth-db-common",
++ "reth-ethereum-consensus",
+  "reth-ethereum-primitives",
+  "reth-evm",
++ "reth-evm-ethereum",
+  "reth-primitives-traits",
+  "reth-provider",
+  "reth-tasks",
+diff --git a/Cargo.toml b/Cargo.toml
+index 0e89362..be5093e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -249,6 +249,7 @@ ef-tests = { git = "https://github.com/paradigmxyz/reth", tag = "v2.11.0" }
+ 
+ # evm2 (same revision and patch as Reth, see `[patch]` below).
+ evm2 = { git = "https://github.com/alloy-rs/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475", default-features = false }
++evm2-macros = { git = "https://github.com/DaniPopes/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475" }
+ 
+ # alloy (same versions as Reth).
+ alloy-chains = { version = "0.2.33", default-features = false }
+diff --git a/crates/eces-tests/Cargo.toml b/crates/eces-tests/Cargo.toml
+index 6cfa429..6f2d8bd 100644
+--- a/crates/eces-tests/Cargo.toml
++++ b/crates/eces-tests/Cargo.toml
+@@ -15,6 +15,14 @@ workspace = true
+ # Everything is behind `eces-tests`, and so are the test-utils features of Reth's and Retc's
+ # crates that it needs: without it this crate has no dependencies and nothing of it reaches another build.
+ [features]
++# Ethereum fixtures run with a separate schedule. Never enabled by the node or ECES.
++historical-tests = [
++    "eces-tests",
++    "dep:evm2-macros",
++    "dep:reth-consensus-common",
++    "dep:reth-ethereum-consensus",
++    "dep:reth-evm-ethereum",
++]
+ eces-tests = [
+     "dep:alloy-consensus",
+     "dep:alloy-eips",
+@@ -52,10 +60,13 @@ etc-evm = { workspace = true, optional = true }
+ ef-tests = { workspace = true, optional = true }
+ reth-chainspec = { workspace = true, optional = true }
+ reth-consensus = { workspace = true, optional = true }
++reth-consensus-common = { workspace = true, optional = true }
+ reth-db = { workspace = true, optional = true, features = ["mdbx", "test-utils", "disable-lock"] }
+ reth-db-common = { workspace = true, optional = true }
++reth-ethereum-consensus = { workspace = true, optional = true }
+ reth-ethereum-primitives = { workspace = true, optional = true }
+ reth-evm = { workspace = true, optional = true }
++reth-evm-ethereum = { workspace = true, optional = true }
+ reth-primitives-traits = { workspace = true, optional = true }
+ reth-provider = { workspace = true, optional = true, features = ["test-utils"] }
+ reth-tasks = { workspace = true, optional = true }
+@@ -72,6 +83,7 @@ alloy-rlp = { workspace = true, optional = true }
+ 
+ # evm2, the EVM under Reth
+ evm2 = { workspace = true, optional = true, features = ["block"] }
++evm2-macros = { workspace = true, optional = true }
+ 
+ # misc
+ serde = { workspace = true, optional = true }
+diff --git a/crates/eces-tests/src/lib.rs b/crates/eces-tests/src/lib.rs
+index 6c20e75..a50f3bb 100644
+--- a/crates/eces-tests/src/lib.rs
++++ b/crates/eces-tests/src/lib.rs
+@@ -14,6 +14,8 @@ pub mod state;
+ pub mod transaction;
+ 
+ pub use network::{Fork, Network};
++#[cfg(feature = "historical-tests")]
++pub use shim::run_case::historical;
+ 
+ use ef_tests::{Case, Error, Suite};
+ use known::KnownFailure;
+diff --git a/crates/eces-tests/src/shim/run_case.rs b/crates/eces-tests/src/shim/run_case.rs
+index 8e5120b..47d6aa3 100644
+--- a/crates/eces-tests/src/shim/run_case.rs
++++ b/crates/eces-tests/src/shim/run_case.rs
+@@ -53,6 +53,9 @@ use std::{
+     sync::{Arc, LazyLock},
+ };
+ 
++#[cfg(feature = "historical-tests")]
++pub mod historical;
++
+ type Provider = <ProviderFactory<MockNodeTypesWithDB> as DatabaseProviderFactory>::ProviderRW;
+ 
+ /// An error about the block at `position` (0 for the genesis block).
+@@ -70,7 +73,7 @@ pub fn run_case(case: &BlockchainTest) -> Result<Vec<KnownFailure>, String> {
+ 
+     let genesis = genesis_block(case).map_err(|err| at(0, err))?;
+     let (root, trie_updates) =
+-        write_genesis(&provider, &genesis, case).map_err(|err| at(0, err))?;
++        write_genesis(&provider, &genesis, &case.pre).map_err(|err| at(0, err))?;
+     if root != genesis.state_root {
+         let mismatch =
+             StateRootMismatch { computed: root, expected: genesis.state_root, if_wiped: None };
+@@ -89,7 +92,7 @@ pub fn run_case(case: &BlockchainTest) -> Result<Vec<KnownFailure>, String> {
+         // The number of a valid block here; an invalid one may claim another.
+         let number = parent.number + 1;
+         let valid = fixture.expect_exception.is_none();
+-        let outcome = decode_block(&fixture.rlp, &chain_spec, number).and_then(|block| {
++        let outcome = decode_block(&fixture.rlp, chain_spec.as_ref(), number).and_then(|block| {
+             let executed = execute(&provider, &consensus, &evm, &parent, &block)?;
+             Ok((block, executed))
+         });
+@@ -181,7 +184,7 @@ fn genesis_block(case: &BlockchainTest) -> Result<RecoveredBlock<Block>, String>
+ fn write_genesis(
+     provider: &Provider,
+     genesis: &RecoveredBlock<Block>,
+-    case: &BlockchainTest,
++    pre: &ef_tests::models::State,
+ ) -> ProviderResult<(B256, TrieUpdates)> {
+     provider.insert_block(genesis)?;
+     // Committed now: block 1 reads the genesis hash from the static files when it executes.
+@@ -191,7 +194,7 @@ fn write_genesis(
+         .static_file_provider()
+         .latest_writer(StaticFileSegment::Receipts)
+         .and_then(|mut writer| writer.increment_block(0))?;
+-    let state = case.pre.clone().into_genesis_state();
++    let state = pre.clone().into_genesis_state();
+     insert_genesis_state(provider, state.iter())?;
+     insert_genesis_hashes(provider, state.iter())?;
+     insert_genesis_history(provider, state.iter())?;
+@@ -327,7 +330,7 @@ fn no_proof_consensus(
+ /// `EtcConsensus` sees it, so the fixtures cannot reach that rule; its unit tests cover it.
+ fn decode_block(
+     rlp: &[u8],
+-    chain_spec: &EtcChainSpec,
++    chain_spec: &impl EthereumHardforks,
+     number: u64,
+ ) -> Result<RecoveredBlock<Block>, Rejection> {
+     let mut buf = rlp;
+diff --git a/crates/eces-tests/src/shim/run_case/historical.rs b/crates/eces-tests/src/shim/run_case/historical.rs
+new file mode 100644
+index 0000000..dda24e1
+--- /dev/null
++++ b/crates/eces-tests/src/shim/run_case/historical.rs
+@@ -0,0 +1,605 @@
++//! Historical Ethereum blockchain fixtures. Only the shared early forks exercise
++//! Retc's ETC consensus. Later forks exercise the Retc fixture pipeline and transaction
++//! registry under Ethereum rules. These results must remain separate from ECES.
++//!
++//! No implicit proof policy, fork aliases to ETC, ignored expected errors or file filters.
++
++mod constantinople;
++mod headers;
++#[cfg(test)]
++mod tests;
++
++use headers::{fork_spec, proof_of_work, validate_header, verify_seals, Seal, Schedule};
++
++use super::*;
++use alloy_consensus::TxReceipt;
++use alloy_primitives::{Bloom, Bytes};
++use ef_tests::models::{Account, ForkSpec, State};
++use etc_consensus::{etchash::SealError, uncles::UncleAncestry, EtcConsensusError};
++use etc_evm::EtcEvmFactory;
++use evm2::{
++    ethereum::{eip1559, eip4844, TxEnvelope},
++    handler::DefaultTxHandlerHooks,
++    registry::{handler, TxRegistry},
++    BaseEvmTypes, SpecId, TxResult,
++};
++use reth_ethereum_consensus::EthBeaconConsensus;
++use reth_ethereum_primitives::EthPrimitives;
++use reth_primitives_traits::GotExpected;
++use reth_evm_ethereum::{EthEvmConfig, EvmFactory};
++use serde::{de::IgnoredAny, Deserialize};
++use serde_json::{json, Value};
++use std::collections::BTreeMap;
++
++/// Which rules were used for a historical test.
++#[derive(Debug, PartialEq, Eq, Clone, Copy)]
++pub enum Rules {
++    /// The common pre-EIP-155 forks, using Retc's own executor and consensus.
++    Classic,
++    /// Ethereum rewards, fork schedule, header checks, opcodes and precompiles.
++    Ethereum,
++}
++
++/// An incomplete check or a disagreement with a fixture.
++#[derive(Debug, PartialEq, Eq)]
++pub enum Issue {
++    /// The input cannot be represented under the selected rules.
++    Unsupported(String),
++    /// A refusal needs attribution or the harness could not complete the check.
++    Review(String),
++    /// An assertion disagreed with execution.
++    Failed(String),
++}
++
++fn unsupported(message: impl Display) -> Issue {
++    Issue::Unsupported(message.to_string())
++}
++
++fn review(message: impl Display) -> Issue {
++    Issue::Review(message.to_string())
++}
++
++// Keep the unmodified production registry for all shared transaction types.
++// Ethereum introduced type 2 earlier and also accepts type 3 from Cancun.
++// In particular we cannot use the ETC opcode table for Shanghai or Prague.
++#[derive(Debug, Clone)]
++struct HistoricalFactory {
++    net_metering: bool,
++}
++
++impl EvmFactory for HistoricalFactory {
++    type Types = BaseEvmTypes;
++    type SpecId = SpecId;
++
++    fn spec_id(&self, spec: SpecId) -> SpecId {
++        spec
++    }
++
++    fn execution_config(
++        &self,
++        spec: SpecId,
++        version: evm2::Version,
++    ) -> evm2::ExecutionConfig<BaseEvmTypes> {
++        if self.net_metering {
++            assert_eq!(spec, SpecId::PETERSBURG);
++            constantinople::config(version)
++        } else {
++            evm2::ExecutionConfig::for_spec_and_version(spec, version)
++        }
++    }
++
++    fn tx_registry(&self, spec: SpecId) -> TxRegistry<Self::Types, TxResult<Self::Types>> {
++        let mut registry = EtcEvmFactory::default().tx_registry(spec);
++        if spec.enables(SpecId::LONDON) && !spec.enables(SpecId::PRAGUE) {
++            registry.register(
++                2,
++                TxEnvelope::as_eip1559,
++                handler(
++                    eip1559::prepare_with_hooks::<Self::Types, DefaultTxHandlerHooks>,
++                    eip1559::execute_prepared::<Self::Types, DefaultTxHandlerHooks>,
++                ),
++            );
++        }
++        if spec.enables(SpecId::CANCUN) {
++            registry.register(
++                3,
++                TxEnvelope::as_eip4844,
++                handler(
++                    eip4844::prepare_with_hooks::<Self::Types, DefaultTxHandlerHooks>,
++                    eip4844::execute_prepared::<Self::Types, DefaultTxHandlerHooks>,
++                ),
++            );
++        }
++        registry
++    }
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Fixture {
++    #[serde(rename = "_info")]
++    _info: IgnoredAny,
++    network: Schedule,
++    seal_engine: Seal,
++    config: Option<Config>,
++    genesis_block_header: ef_tests::models::Header,
++    #[serde(rename = "genesisRLP")]
++    genesis_rlp: Bytes,
++    pre: State,
++    blocks: Vec<Value>,
++    post_state: Option<BTreeMap<Address, Account>>,
++    post_state_hash: Option<B256>,
++    lastblockhash: B256,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Config {
++    chainid: U256,
++    network: String,
++    blob_schedule: Option<Value>,
++}
++
++#[derive(Debug)]
++struct Step {
++    rlp: Bytes,
++    exception: Option<String>,
++    expected_hash: Option<B256>,
++    parent_hash: Option<B256>,
++}
++
++/// A parsed, explicitly scoped historical test. Construction checks the complete
++/// input before the first block runs, including the exception on every invalid block.
++#[derive(Debug)]
++pub struct HistoricalTest {
++    fixture: Fixture,
++    steps: Vec<Step>,
++    rules: Rules,
++}
++
++fn rules_for(schedule: Schedule) -> Result<Rules, Issue> {
++    use ForkSpec::*;
++    let Schedule::Ef(network) = schedule else { return Ok(Rules::Ethereum) };
++    match network {
++        Frontier | Homestead | FrontierToHomesteadAt5 | HomesteadToEIP150At5 | EIP150 => {
++            Ok(Rules::Classic)
++        }
++        HomesteadToDaoAt5 | EIP158 | EIP158ToByzantiumAt5 | Byzantium | ByzantiumToConstantinopleFixAt5 |
++        Constantinople | ConstantinopleFix | Istanbul | Berlin | BerlinToLondonAt5 | London | Merge |
++        ParisToShanghaiAtTime15k | Shanghai | ShanghaiToCancunAtTime15k | Cancun | Prague => {
++            Ok(Rules::Ethereum)
++        }
++        _ => Err(unsupported(format!("unsupported historical fork {network:?}"))),
++    }
++}
++
++fn step(block: &Value, name: &str) -> Result<Step, Issue> {
++    if block.get("receipts").is_some() {
++        return Err(unsupported("receipt vectors require the ECES reader"));
++    }
++    let mut exception = None;
++    for key in ["expectException", "expectExceptionALL", &format!("expectException{name}")] {
++        if let Some(raw) = block.get(key) {
++            let value = raw.as_str().filter(|s| !s.trim().is_empty())
++                .ok_or_else(|| unsupported("unnamed rejection"))?;
++            if exception.is_some_and(|old| old != value) {
++                return Err(unsupported("conflicting exception names"));
++            }
++            exception = Some(value);
++        }
++    }
++    let expected_hash = match (block.get("blockHeader"), exception) {
++        (Some(header), None) => Some(serde_json::from_value(header["hash"].clone()).map_err(unsupported)?),
++        (None, Some(_)) => None,
++        _ => return Err(unsupported("ambiguous block expectation")),
++    };
++    Ok(Step {
++        rlp: serde_json::from_value(block["rlp"].clone()).map_err(unsupported)?,
++        exception: exception.map(str::to_owned),
++        expected_hash,
++        parent_hash: block.get("blockHeader")
++            .map(|h| serde_json::from_value(h["parentHash"].clone()).map_err(unsupported))
++            .transpose()?,
++    })
++}
++
++// Only equivalences between named invalidity conditions. A generic rejection,
++// a provider error, or the expected height alone never confirms an exception.
++fn explains(reason: &Rejection, expected: &str) -> bool {
++    expected.split('|').any(|part| {
++        let canonical = match part {
++            "TR_IntrinsicGas" | "IntrinsicGas" => "TransactionException.INTRINSIC_GAS_TOO_LOW",
++            "TR_NoFunds" => "TransactionException.INSUFFICIENT_ACCOUNT_FUNDS",
++            "SenderNotEOA" => "TransactionException.SENDER_NOT_EOA",
++            "TR_GasLimitReached" | "BlockGasLimitReached" => "TransactionException.GAS_ALLOWANCE_EXCEEDED",
++            "InvalidBlockNonce" => return matches!(reason,
++                Rejection::Consensus(ConsensusError::Other(err)) if matches!(
++                    err.downcast_ref::<EtcConsensusError>(),
++                    Some(EtcConsensusError::Seal(SealError::MixHashMismatch { .. } |
++                        SealError::DifficultyNotMet { .. }))
++                )
++            ),
++            "BlockException.EXTRA_DATA_INVALID_DAO" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::Other(err))
++                    if err.downcast_ref::<headers::DaoExtraData>().is_some()
++            ),
++            "BlockException.IMPORT_IMPOSSIBLE_PARIS_WRONG_POW" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::TheMergeDifficultyIsNotZero)
++            ),
++            "BlockException.IMPORT_IMPOSSIBLE_PARIS_WRONG_POS" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::Other(err)) if matches!(
++                    err.downcast_ref::<EtcConsensusError>(),
++                    Some(EtcConsensusError::DifficultyMismatch { got, .. }) if got.is_zero()
++                )
++            ),
++            "BlockException.IMPORT_IMPOSSIBLE_LONDON_WRONG_PARENT" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::Other(err)) if matches!(
++                    err.downcast_ref::<EtcConsensusError>(), Some(EtcConsensusError::BaseFeeUnexpected)
++                )
++            ),
++            "BlockException.IMPORT_IMPOSSIBLE_LEGACY" |
++            "BlockException.IMPORT_IMPOSSIBLE_LEGACY_WRONG_PARENT" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::BaseFeeMissing)
++            ),
++            "UncleTooOld" | "UncleIsBrother" => {
++                use etc_consensus::uncles::{UncleError, MAX_UNCLE_DEPTH};
++                let Rejection::Consensus(ConsensusError::Other(err)) = reason else {
++                    return false;
++                };
++                let Some(EtcConsensusError::Uncle(UncleError::InvalidDepth {
++                    uncle_number, block_number,
++                })) = err.downcast_ref::<EtcConsensusError>() else {
++                    return false;
++                };
++                return if part == "UncleTooOld" {
++                    block_number.saturating_sub(*uncle_number) > MAX_UNCLE_DEPTH
++                } else {
++                    block_number == uncle_number
++                };
++            }
++            "UncleIsAncestor" => "BlockException.UNCLE_IS_ANCESTOR",
++            "InvalidStateRoot" => "BlockException.INVALID_STATE_ROOT",
++            "InvalidNumber" => "BlockException.INVALID_BLOCK_NUMBER",
++            "InvalidTimestamp" | "InvalidTimestampOlderParent" => "BlockException.INVALID_BLOCK_TIMESTAMP_OLDER_THAN_PARENT",
++            "InvalidGasLimit" | "InvalidGasLimit2" => "BlockException.INVALID_GASLIMIT",
++            "InvalidDifficulty" => "BlockException.INVALID_DIFFICULTY",
++            "InvalidTransactionsRoot" => "BlockException.INVALID_TRANSACTIONS_ROOT",
++            "InvalidUnclesHash" => "BlockException.INVALID_UNCLES_HASH",
++            "InvalidGasUsed" => "BlockException.INVALID_GAS_USED",
++            "TooMuchGasUsed" => "BlockException.INVALID_GAS_USED_ABOVE_LIMIT",
++            "InvalidUncleParentHash" => "BlockException.UNCLE_PARENT_INCORRECT",
++            "UncleInChain" => "BlockException.UNCLE_IN_CHAIN|BlockException.UNCLE_IS_ANCESTOR",
++            "TooManyUncles" => "BlockException.TOO_MANY_UNCLES",
++            "InvalidLogBloom" => "BlockException.INVALID_LOG_BLOOM",
++            "InvalidReceiptsStateRoot" => "BlockException.INVALID_RECEIPTS_ROOT",
++            "UnknownParent" => "BlockException.UNKNOWN_PARENT",
++            "ExtraDataTooBig" => "BlockException.EXTRA_DATA_TOO_BIG",
++            "TR_TypeNotSupported" => return (1..=4).any(|n| {
++                reason.is_explained_by(&format!("TransactionException.TYPE_{n}_TX_PRE_FORK"))
++            }),
++            "PostParisUncleHashIsNotEmpty" | "BlockException.IMPORT_IMPOSSIBLE_UNCLES_OVER_PARIS" => {
++                return matches!(reason, Rejection::Consensus(ConsensusError::TheMergeOmmerRootIsNotEmpty))
++            }
++            "BlockException.INVALID_WITHDRAWALS_ROOT" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::BodyWithdrawalsRootDiff(_))
++            ),
++            "BlockException.GASLIMIT_TOO_BIG" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::HeaderGasLimitExceedsMax { .. })
++            ),
++            "BlockException.IMPORT_IMPOSSIBLE_DIFFICULTY_OVER_PARIS" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::TheMergeDifficultyIsNotZero)
++            ),
++            "BlockException.INCORRECT_EXCESS_BLOB_GAS" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::ExcessBlobGasDiff { .. })
++            ),
++            "BlockException.INCORRECT_BLOB_GAS_USED" => return matches!(
++                reason, Rejection::Consensus(ConsensusError::BlobGasUsedDiff(_))
++            ),
++            other => other,
++        };
++        reason.is_explained_by(canonical)
++    })
++}
++
++impl HistoricalTest {
++    /// Read one fixture. The caller supplies the network from its inventory.
++    pub fn parse(network: &str, data: Value) -> Result<Self, Issue> {
++        if data["network"] != network {
++            return Err(unsupported("network mismatch"));
++        }
++        if data.get("sealEngine").is_none() {
++            return Err(unsupported("unspecified seal engine"));
++        }
++        let mut fixture: Fixture = serde_json::from_value(data).map_err(unsupported)?;
++        let rules = rules_for(fixture.network)?;
++        if fixture.genesis_block_header.number != U256::ZERO ||
++            fixture.blocks.is_empty() || fixture.blocks.len() >= 100_000
++        {
++            return Err(unsupported("expected a short chain starting at genesis"));
++        }
++        if fixture.seal_engine == Seal::Ethash && !fixture.network.supports_ethash() {
++            return Err(unsupported("Ethash requires an explicit early PoW fork"));
++        }
++        if let Some(config) = &fixture.config {
++            if config.network != network || config.chainid != U256::from(1) {
++                return Err(unsupported("conflicting network or chain ID"));
++            }
++            if let Some(schedule) = &config.blob_schedule {
++                let params = match fixture.network {
++                    Schedule::Ef(ForkSpec::Cancun) => ("0x32f0ed", "0x06", "0x03"),
++                    Schedule::Ef(ForkSpec::Prague) => ("0x4c6964", "0x09", "0x06"),
++                    _ => return Err(unsupported("unexpected blob schedule")),
++                };
++                if schedule != &json!({(network): {
++                    "baseFeeUpdateFraction": params.0, "max": params.1, "target": params.2
++                }}) {
++                    return Err(unsupported("unsupported blob schedule"));
++                }
++            }
++        }
++        if fixture.post_state.is_some() == fixture.post_state_hash.is_some() {
++            return Err(unsupported("expected one final state or state hash"));
++        }
++        let steps = fixture.blocks.drain(..).map(|b| step(&b, network)).collect::<Result<_, _>>()?;
++        Ok(Self { fixture, steps, rules })
++    }
++
++    /// The consensus mode. Ethereum compatibility is distinct from a native ETC result.
++    pub const fn rules(&self) -> Rules {
++        self.rules
++    }
++
++    /// Execute on a dedicated stack, keeping provider work off the global rayon pool.
++    pub fn run(&self) -> Result<(), Issue> {
++        std::thread::scope(|scope| {
++            std::thread::Builder::new()
++                .stack_size(8 * 1024 * 1024)
++                .spawn_scoped(scope, || self.run_inner())
++                .map_err(review)?
++                .join()
++                .map_err(|_| review("fixture panicked"))?
++        })
++    }
++
++    // A fixture can leave the head to build on a previously accepted ancestor.
++    // Replay that prefix in a fresh database. Invalid steps stay on their original
++    // branch and never supply the parent of a later block.
++    fn branches(&self) -> Result<Vec<Vec<usize>>, Issue> {
++        let genesis = self.fixture.genesis_block_header.hash;
++        let mut known = HashMap::new();
++        let mut paths = Vec::new();
++        let mut path = Vec::new();
++        let mut head = genesis;
++        for (i, step) in self.steps.iter().enumerate() {
++            if let (Some(parent), Some(hash)) = (step.parent_hash, step.expected_hash) {
++                if parent != head {
++                    paths.push(std::mem::take(&mut path));
++                    let mut cursor = parent;
++                    while cursor != genesis {
++                        let &(index, previous) = known.get(&cursor)
++                            .ok_or_else(|| unsupported("branch parent missing"))?;
++                        path.push(index);
++                        cursor = previous;
++                    }
++                    path.reverse();
++                }
++                if hash == genesis || known.insert(hash, (i, parent)).is_some() {
++                    return Err(unsupported("duplicate valid block hash"));
++                }
++                head = hash;
++            }
++            path.push(i);
++        }
++        paths.push(path);
++        Ok(paths)
++    }
++
++    fn run_inner(&self) -> Result<(), Issue> {
++        let mut best: Option<(U256, B256)> = None;
++        let mut warning = None;
++        for path in self.branches()? {
++            let (difficulty, hash, unresolved) = self.run_branch(&path)?;
++            warning = warning.or(unresolved);
++            // PoW selects the heaviest valid branch. Post-merge fixtures supply
++            // blocks in fork-choice order. This checks execution, not the Engine API.
++            if best.is_none_or(|(td, _)| difficulty > td || difficulty.is_zero() ||
++                (difficulty == td && self.fixture.network == Schedule::ArrowToParis))
++            {
++                best = Some((difficulty, hash));
++            }
++        }
++        if best.map(|(_, hash)| hash) != Some(self.fixture.lastblockhash) {
++            return Err(Issue::Failed("last valid block hash mismatch".into()));
++        }
++        warning.map_or(Ok(()), |reason| Err(review(reason)))
++    }
++
++    fn run_branch(&self, steps: &[usize]) -> Result<(U256, B256, Option<String>), Issue> {
++        let test = &self.fixture;
++        let net_metering = test.network == Schedule::Ef(ForkSpec::Constantinople);
++        let spec = fork_spec(test.network, None);
++        let factory = create_test_provider_factory(spec.clone());
++        let provider = factory.database_provider_rw().map_err(review)?;
++        let sealed: SealedHeader = test.genesis_block_header.clone().into();
++        let header = SealedHeader::seal_slow(sealed.header().clone());
++        let mut genesis = Block { header: header.header().clone(), body: Default::default() };
++        if genesis.header.withdrawals_root.is_some() {
++            genesis.body.withdrawals = Some(Default::default());
++        }
++        if header.hash() != sealed.hash() || alloy_rlp::encode(&genesis) != test.genesis_rlp.as_ref() {
++            return Err(unsupported("inconsistent genesis hash or encoding"));
++        }
++        let mut parent = SealedBlock::<Block>::from_sealed_parts(header, genesis.body)
++            .try_recover_unchecked().map_err(review)?;
++        let (root, updates) = write_genesis(&provider, &parent, &test.pre).map_err(review)?;
++        if root != parent.state_root {
++            return Err(Issue::Failed(at(0, "pre-state root mismatch")));
++        }
++        provider.write_trie_updates(updates).map_err(review)?;
++
++        let classic = if self.rules == Rules::Classic {
++            let mut genesis = alloy_genesis::Genesis::default();
++            genesis.config.chain_id = 1;
++            genesis.config.homestead_block = match test.network {
++                Schedule::Ef(ForkSpec::Frontier) => None,
++                Schedule::Ef(ForkSpec::FrontierToHomesteadAt5) => Some(5),
++                _ => Some(0),
++            };
++            genesis.config.eip150_block = match test.network {
++                Schedule::Ef(ForkSpec::HomesteadToEIP150At5) => Some(5),
++                Schedule::Ef(ForkSpec::EIP150) => Some(0),
++                _ => None,
++            };
++            let chain = Arc::new(EtcChainSpec::from_genesis(genesis).map_err(review)?);
++            Some((no_proof_consensus(chain.clone(), &parent), EtcEvmConfig::new(chain)))
++        } else {
++            None
++        };
++        let mut ethereum = EthBeaconConsensus::new(spec.clone());
++        let mut evm = EthEvmConfig::new_with_evm_factory(spec.clone(), HistoricalFactory { net_metering });
++        let mut merged = false;
++        let mut weight = U256::ZERO;
++        let mut ancestry = UncleAncestry::default();
++        let mut unresolved = None;
++        for &index in steps {
++            let step = &self.steps[index];
++            let position = index + 1;
++            if test.network == Schedule::ArrowToParis && !merged &&
++                weight.saturating_add(test.genesis_block_header.difficulty) >= headers::MERGE_TTD
++            {
++                merged = true;
++                let chain = fork_spec(test.network, Some(parent.number + 1));
++                ethereum = EthBeaconConsensus::new(chain.clone());
++                evm = EthEvmConfig::new_with_evm_factory(chain, HistoricalFactory { net_metering });
++            }
++            let outcome = decode_block(&step.rlp, spec.as_ref(), parent.number + 1)
++                .and_then(|block| {
++                    if test.seal_engine == Seal::Ethash {
++                        verify_seals(&block)?;
++                    }
++                    let execution = if let Some((consensus, config)) = &classic {
++                        execute(&provider, consensus, config, &parent, &block)?
++                    } else {
++                        execute_ethereum(&provider, &ethereum, &evm, &parent, &block, &ancestry)?
++                    };
++                    if execution.root != block.state_root {
++                        return Err(Rejection::StateRoot(StateRootMismatch {
++                            computed: execution.root, expected: block.state_root, if_wiped: None,
++                        }));
++                    }
++                    Ok((block, execution))
++                });
++            match (outcome, &step.exception) {
++                (Err(Rejection::Other(error)), _) => return Err(review(at(position, error))),
++                (Err(reason), Some(expected)) => {
++                    if !explains(&reason, expected) && unresolved.is_none() {
++                        let mut detail = format!("expected {expected}, got {reason}");
++                        // The validator can reject the transaction root before entering
++                        // the EVM. Independently test the unmodified bytes on the same
++                        // parent. This diagnostic never commits, advances or awards a pass.
++                        if matches!(reason, Rejection::Consensus(ConsensusError::BodyTransactionRootDiff(_))) {
++                            if let Ok(block) = decode_block(&step.rlp, spec.as_ref(), parent.number + 1) {
++                                let secondary = if let Some((_, config)) = &classic {
++                                    transaction_error_on_parent(&provider, config, &block)
++                                } else {
++                                    transaction_error_on_parent(&provider, &evm, &block)
++                                };
++                                if secondary.as_ref().is_some_and(|error| explains(error, expected)) {
++                                    detail.push_str(" (expected error confirmed by separate execution)");
++                                }
++                            }
++                        }
++                        unresolved = Some(at(position, detail));
++                    }
++                    // Invalid blocks never advance the head, even for a review.
++                }
++                (Err(reason), None) => return Err(Issue::Failed(at(position, reason))),
++                (Ok(_), Some(error)) => {
++                    return Err(Issue::Failed(at(position, format!("accepted, expected {error}"))));
++                }
++                (Ok((block, executed)), None) => {
++                    if Some(block.hash()) != step.expected_hash ||
++                        block.body().transactions.len() != executed.output.result.receipts.len()
++                    {
++                        return Err(Issue::Failed(at(position, "block hash or receipt count mismatch")));
++                    }
++                    commit(&provider, &block, executed).map_err(review)?;
++                    ancestry.ancestors.insert(0, parent.clone_sealed_header());
++                    ancestry.ancestors.truncate(6);
++                    ancestry.included_uncles.extend(block.body().ommers.iter().map(Header::hash_slow));
++                    weight = weight.checked_add(block.difficulty)
++                        .ok_or_else(|| review("total difficulty overflow"))?;
++                    parent = block;
++                }
++            }
++        }
++        if parent.hash() != test.lastblockhash {
++            return Ok((weight, parent.hash(), unresolved));
++        }
++        if let Some(post) = &test.post_state {
++            if exec::state_root(&exec::state(post).map_err(review)?) != parent.state_root {
++                return Err(Issue::Failed("final state root mismatch".into()));
++            }
++            for (address, account) in post {
++                account.assert_db(*address, provider.tx_ref()).map_err(|e| Issue::Failed(e.to_string()))?;
++            }
++        } else if test.post_state_hash != Some(parent.state_root) {
++            return Err(Issue::Failed("final state hash mismatch".into()));
++        }
++        Ok((weight, parent.hash(), unresolved))
++    }
++}
++
++fn transaction_error_on_parent(
++    provider: &Provider,
++    evm: &impl ConfigureEvm<Primitives = EthPrimitives>,
++    block: &RecoveredBlock<Block>,
++) -> Option<Rejection> {
++    let state = provider.latest();
++    let db = StateProviderDatabase((&state).into_evm_state_provider());
++    evm.batch_executor(db).execute_one(block).err().map(Rejection::Execution)
++}
++
++fn execute_ethereum(
++    provider: &Provider,
++    consensus: &EthBeaconConsensus<ChainSpec>,
++    evm: &EthEvmConfig<ChainSpec, HistoricalFactory>,
++    parent: &RecoveredBlock<Block>,
++    block: &RecoveredBlock<Block>,
++    ancestors: &UncleAncestry,
++) -> Result<Executed, Rejection> {
++    let header = block.sealed_header();
++    let check = || -> Result<(), ConsensusError> {
++        // Validate the candidate header independently of its body. A block
++        // with two defects reports the first one, regardless of the fixture.
++        validate_header(consensus, evm.chain_spec(), header)?;
++        consensus.validate_header_against_parent(header, parent.sealed_header())?;
++        <EthBeaconConsensus<ChainSpec> as Consensus<Block>>::validate_body_against_header(
++            consensus, block.body(), header,
++        )?;
++        if !evm.chain_spec().is_paris_active_at_block(block.number) {
++            proof_of_work(consensus, evm.chain_spec(), parent, block, ancestors)?;
++        }
++        consensus.validate_block_pre_execution(block)
++    };
++    check().map_err(Rejection::Consensus)?;
++    let state = provider.latest();
++    let db = StateProviderDatabase((&state).into_evm_state_provider());
++    let mut executor = evm.batch_executor(db);
++    let result = executor.execute_one(block).map_err(Rejection::Execution)?;
++    FullConsensus::<EthPrimitives>::validate_block_post_execution(
++        consensus, block, &result, None, None,
++    ).map_err(Rejection::Consensus)?;
++    // As in Retc's own consensus, check the logs bloom even on forks
++    // preceding EIP-658. Pre-Byzantium receipt state roots remain unavailable.
++    if !evm.chain_spec().is_byzantium_active_at_block(block.number) {
++        let got = result.receipts.iter().fold(Bloom::ZERO, |acc, r| acc | r.bloom());
++        let expected = block.header().logs_bloom;
++        if got != expected {
++            return Err(Rejection::Consensus(ConsensusError::BodyBloomLogDiff(
++                GotExpected { got, expected }.into(),
++            )));
++        }
++    }
++    with_root(provider, BlockExecutionOutput { state: executor.into_state(), result })
++}
+diff --git a/crates/eces-tests/src/shim/run_case/historical/constantinople.rs b/crates/eces-tests/src/shim/run_case/historical/constantinople.rs
+new file mode 100644
+index 0000000..19428ef
+--- /dev/null
++++ b/crates/eces-tests/src/shim/run_case/historical/constantinople.rs
+@@ -0,0 +1,49 @@
++//! The original Constantinople opcode set is Petersburg plus EIP-1283.
++//! This fork was never deployed. Its SSTORE net metering predates the EIP-2200
++//! stipend sentry and charges 200 for a dirty or unchanged slot.
++
++use evm2::{
++    interpreter::{op, Host, InstrStop},
++    version::GasId,
++    BaseEvmConfig, BaseEvmTypes, EvmConfig, ExecutionConfig, OpcodeConfig, SpecId, Version,
++};
++use evm2_macros::instruction;
++
++struct Constantinople;
++
++impl EvmConfig<BaseEvmTypes> for Constantinople {
++    const BASE_SPEC_ID: SpecId = SpecId::PETERSBURG;
++    const OPCODE_CONFIG: &'static OpcodeConfig<BaseEvmTypes> = &{
++        let mut config =
++            OpcodeConfig::<BaseEvmTypes>::base::<BaseEvmConfig<{ SpecId::PETERSBURG as u32 }>>();
++        config.set_instruction::<net_sstore>(op::SSTORE, 0);
++        config
++    };
++}
++
++pub(super) fn config(mut version: Version) -> ExecutionConfig<BaseEvmTypes> {
++    let params = &mut version.gas_params;
++    params.set(GasId::SstoreSetWithoutLoadCost, 19_800);
++    params.set(GasId::SstoreResetWithoutColdLoadCost, 4_800);
++    params.set(GasId::SstoreSetRefund, 19_800);
++    params.set(GasId::SstoreResetRefund, 4_800);
++    params.set(GasId::SstoreClearingSlotRefund, 15_000);
++    params.set(GasId::ColdStorageCost, 0);
++    ExecutionConfig::for_config::<Constantinople>().with_version(version)
++}
++
++#[instruction(EvmTypes = BaseEvmTypes, dynamic_gas)]
++fn net_sstore(cx: _, [key, value]: [Word]) -> Result {
++    if cx.state.is_static() {
++        return Err(InstrStop::StateChangeDuringStaticCall);
++    }
++    cx.gas.spend(200)?;
++    let address = &cx.state.message().destination;
++    let slot = cx.state.host().sstore(address, key, value, false)
++        .map_err(|error| cx.state.fail(error))?;
++    let params = cx.state.gas_params();
++    // evm2 separates the net-metering calculations from EIP-2200's entry check.
++    cx.gas.spend(params.sstore_dynamic_gas(true, &slot))?;
++    cx.gas.record_refund(params.sstore_refund(true, &slot));
++    Ok(())
++}
+diff --git a/crates/eces-tests/src/shim/run_case/historical/headers.rs b/crates/eces-tests/src/shim/run_case/historical/headers.rs
+new file mode 100644
+index 0000000..7237b28
+--- /dev/null
++++ b/crates/eces-tests/src/shim/run_case/historical/headers.rs
+@@ -0,0 +1,182 @@
++//! Historical rule selection and header checks, independent of the wall clock.
++
++use super::*;
++use etc_chainspec::difficulty::{calculate_difficulty, DifficultyParams};
++use etc_consensus::{
++    etchash::{EpochSchedule, EtchashVerifier},
++    uncles::validate_uncles,
++};
++use reth_chainspec::{ChainSpecBuilder, EthereumHardfork, ForkCondition};
++use reth_consensus_common::validation::{
++    validate_header_base_fee, validate_header_extra_data, validate_header_gas,
++};
++
++pub(super) const MERGE_TTD: U256 = U256::from_limbs([0xc0000, 0, 0, 0]);
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
++pub(super) enum Seal {
++    NoProof,
++    Ethash,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
++#[serde(try_from = "String")]
++pub(super) enum Schedule {
++    Ef(ForkSpec),
++    ArrowToParis,
++}
++
++impl TryFrom<String> for Schedule {
++    type Error = serde_json::Error;
++
++    fn try_from(name: String) -> Result<Self, Self::Error> {
++        match name.as_str() {
++            "ArrowGlacierToParisAtDiffC0000" => Ok(Self::ArrowToParis),
++            _ => serde_json::from_value(Value::String(name)).map(Self::Ef),
++        }
++    }
++}
++
++impl Schedule {
++    pub(super) fn supports_ethash(self) -> bool {
++        use ForkSpec::*;
++        matches!(self, Self::Ef(Frontier | Homestead | EIP150 | EIP158 | Byzantium |
++            Constantinople | ConstantinopleFix))
++    }
++}
++
++pub(super) fn fork_spec(schedule: Schedule, activation: Option<u64>) -> Arc<ChainSpec> {
++    match schedule {
++        Schedule::ArrowToParis => {
++            let builder = ChainSpecBuilder::mainnet().reset().arrowglacier_activated();
++            let chain = match activation {
++                Some(block) => builder.paris_at_ttd(MERGE_TTD, block),
++                None => builder,
++            };
++            Arc::new(chain.build())
++        }
++        // The factory supplies EIP-1283 on top of Petersburg for this one fork.
++        Schedule::Ef(ForkSpec::Constantinople) => ForkSpec::ConstantinopleFix.to_chain_spec(),
++        // Both forks activate together. Petersburg alone misses the EIP-1234 reward.
++        Schedule::Ef(ForkSpec::ByzantiumToConstantinopleFixAt5) => Arc::new(
++            ChainSpecBuilder::mainnet()
++                .reset()
++                .byzantium_activated()
++                .with_fork(EthereumHardfork::Constantinople, ForkCondition::Block(5))
++                .with_fork(EthereumHardfork::Petersburg, ForkCondition::Block(5))
++                .build(),
++        ),
++        Schedule::Ef(fork) => fork.to_chain_spec(),
++    }
++}
++
++#[derive(Debug)]
++pub(super) struct DaoExtraData;
++
++impl Display for DaoExtraData {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.write_str("missing or incorrect DAO fork extra data")
++    }
++}
++
++impl std::error::Error for DaoExtraData {}
++
++pub(super) fn validate_header(
++    consensus: &EthBeaconConsensus<ChainSpec>,
++    spec: &ChainSpec,
++    header: &SealedHeader<Header>,
++) -> Result<(), ConsensusError> {
++    if spec.is_paris_active_at_block(header.number) {
++        return consensus.validate_header(header);
++    }
++    // Pre-merge, exclude the live client's "timestamp in the future" rule.
++    // Fixture timestamps are synthetic. Parent ordering still applies.
++    let h = header.header();
++    validate_header_extra_data(h, consensus.max_extra_data_size())?;
++    validate_header_gas(h)?;
++    validate_header_base_fee(h, spec)?;
++    if !spec.is_london_active_at_block(h.number) && h.base_fee_per_gas.is_some() {
++        return Err(EtcConsensusError::BaseFeeUnexpected.into());
++    }
++    if h.withdrawals_root.is_some() {
++        return Err(ConsensusError::WithdrawalsRootUnexpected);
++    }
++    if h.blob_gas_used.is_some() {
++        return Err(ConsensusError::BlobGasUsedUnexpected);
++    }
++    if h.excess_blob_gas.is_some() {
++        return Err(ConsensusError::ExcessBlobGasUnexpected);
++    }
++    if h.parent_beacon_block_root.is_some() {
++        return Err(ConsensusError::ParentBeaconBlockRootUnexpected);
++    }
++    if h.requests_hash.is_some() {
++        return Err(ConsensusError::RequestsHashUnexpected);
++    }
++    if h.block_access_list_hash.is_some() {
++        return Err(ConsensusError::BlockAccessListHashUnexpected);
++    }
++    if h.slot_number.is_some() {
++        return Err(ConsensusError::SlotNumberUnexpected);
++    }
++    if spec.ethereum_fork_activation(EthereumHardfork::Dao) == ForkCondition::Block(5)
++        && (5..15).contains(&h.number)
++        && h.extra_data.as_ref() != b"dao-hard-fork"
++    {
++        return Err(ConsensusError::other(DaoExtraData));
++    }
++    Ok(())
++}
++
++pub(super) fn verify_seals(block: &RecoveredBlock<Block>) -> Result<(), Rejection> {
++    // Without an ECIP-1099 activation, the production verifier uses Ethash epochs.
++    static ETHASH: LazyLock<EtchashVerifier> =
++        LazyLock::new(|| EtchashVerifier::new(EpochSchedule::new(None), 1));
++    for header in std::iter::once(block.header()).chain(&block.body().ommers) {
++        if header.number >= 100_000 {
++            return Err(Rejection::Other("seal outside the short-chain range".into()));
++        }
++        ETHASH.verify_seal(header)
++            .map_err(|err| Rejection::Consensus(EtcConsensusError::from(err).into()))?;
++    }
++    Ok(())
++}
++
++// Ethereum's beacon consensus skips the PoW difficulty and uncle rules.
++// Below the first bomb period the two chains share Retc's difficulty formula.
++pub(super) fn proof_of_work(
++    consensus: &EthBeaconConsensus<ChainSpec>,
++    spec: &ChainSpec,
++    parent: &RecoveredBlock<Block>,
++    block: &RecoveredBlock<Block>,
++    ancestors: &UncleAncestry,
++) -> Result<(), ConsensusError> {
++    let difficulty = |header: &Header, parent: &Header| -> Result<(), ConsensusError> {
++        let params = DifficultyParams {
++            homestead_block: spec.is_homestead_active_at_block(header.number).then_some(0),
++            eip100_block: spec.is_byzantium_active_at_block(header.number).then_some(0),
++            ..Default::default()
++        };
++        let expected = calculate_difficulty(&params, parent, header.timestamp);
++        if header.difficulty != expected {
++            return Err(EtcConsensusError::DifficultyMismatch { got: header.difficulty, expected }.into());
++        }
++        Ok(())
++    };
++    difficulty(block.header(), parent.header())?;
++    if !block.body().ommers.is_empty() {
++        let mut ancestry = ancestors.clone();
++        ancestry.ancestors.insert(0, parent.clone_sealed_header());
++        validate_uncles(block.sealed_header(), &block.body().ommers, &ancestry)
++            .map_err(EtcConsensusError::from)?;
++        for uncle in &block.body().ommers {
++            let ancestor = ancestry.ancestors.iter().find(|a| a.hash() == uncle.parent_hash)
++                .expect("validated uncle parent");
++            let header = SealedHeader::seal_slow(uncle.clone());
++            validate_header(consensus, spec, &header)?;
++            consensus.validate_header_against_parent(&header, ancestor)?;
++            difficulty(uncle, ancestor.header())?;
++        }
++    }
++    Ok(())
++}
+diff --git a/crates/eces-tests/src/shim/run_case/historical/tests.rs b/crates/eces-tests/src/shim/run_case/historical/tests.rs
+new file mode 100644
+index 0000000..e3a1b98
+--- /dev/null
++++ b/crates/eces-tests/src/shim/run_case/historical/tests.rs
+@@ -0,0 +1,77 @@
++//! Policy checks independent of a particular release of the fixture corpus.
++
++use super::*;
++use etc_consensus::uncles::UncleError;
++
++#[test]
++fn fork_boundaries() {
++    let before = fork_spec(Schedule::ArrowToParis, None);
++    let after = fork_spec(Schedule::ArrowToParis, Some(6));
++    assert!(!before.is_paris_active_at_block(6));
++    assert!(!after.is_paris_active_at_block(5));
++    assert!(after.is_paris_active_at_block(6));
++    let spec = fork_spec(Schedule::Ef(ForkSpec::ByzantiumToConstantinopleFixAt5), None);
++    for fork in [reth_chainspec::EthereumHardfork::Constantinople,
++                 reth_chainspec::EthereumHardfork::Petersburg] {
++        assert_eq!(spec.ethereum_fork_activation(fork), reth_chainspec::ForkCondition::Block(5));
++    }
++}
++
++#[test]
++fn dao_window() {
++    let spec = fork_spec(Schedule::Ef(ForkSpec::HomesteadToDaoAt5), None);
++    let consensus = EthBeaconConsensus::new(spec.clone());
++    for number in [4, 5, 14, 15] {
++        let mut header = Header { number, gas_limit: 10_000_000, ..Default::default() };
++        let sealed = SealedHeader::seal_slow(header.clone());
++        let result = validate_header(&consensus, &spec, &sealed);
++        if (5..15).contains(&number) {
++            let refusal = Rejection::Consensus(result.unwrap_err());
++            assert!(explains(&refusal, "BlockException.EXTRA_DATA_INVALID_DAO"));
++            assert!(!explains(&refusal, "InvalidDifficulty"));
++        } else {
++            result.unwrap();
++        }
++        header.extra_data = Bytes::from_static(b"dao-hard-fork");
++        validate_header(&consensus, &spec, &SealedHeader::seal_slow(header)).unwrap();
++    }
++}
++
++#[test]
++fn explicit_proof_policy() {
++    assert!(Schedule::Ef(ForkSpec::Frontier).supports_ethash());
++    assert!(!Schedule::Ef(ForkSpec::Berlin).supports_ethash());
++    assert!(!Schedule::ArrowToParis.supports_ethash());
++    assert!(serde_json::from_value::<Seal>(json!("ethash")).is_err());
++    assert!(serde_json::from_value::<Seal>(Value::Null).is_err());
++    assert!(serde_json::from_value::<Schedule>(json!("Wasp")).is_err());
++}
++
++#[test]
++fn ambiguous_expectations() {
++    let mut block = json!({"rlp":"0x00"});
++    assert!(step(&block, "Frontier").is_err());
++    block["expectExceptionALL"] = json!("InvalidGasUsed");
++    assert!(step(&block, "Frontier").is_ok());
++    block["expectExceptionFrontier"] = json!("InvalidTimestamp");
++    assert!(step(&block, "Frontier").is_err());
++    block["expectExceptionFrontier"] = json!("InvalidGasUsed");
++    block["blockHeader"] = json!({"hash": B256::ZERO, "parentHash": B256::ZERO});
++    assert!(step(&block, "Frontier").is_err());
++}
++
++#[test]
++fn exact_rejection_causes() {
++    let depth = |uncle_number| {
++        Rejection::Consensus(EtcConsensusError::from(UncleError::InvalidDepth {
++            uncle_number, block_number: 9,
++        }).into())
++    };
++    assert!(explains(&depth(9), "UncleIsBrother"));
++    assert!(!explains(&depth(9), "UncleTooOld"));
++    assert!(!explains(&depth(2), "UncleIsBrother"));
++    assert!(explains(&depth(2), "UncleTooOld"));
++    assert!(!explains(&Rejection::Other("InvalidGasUsed".into()), "InvalidGasUsed"));
++    let seal = Rejection::Consensus(EtcConsensusError::from(SealError::ZeroDifficulty).into());
++    assert!(!explains(&seal, "InvalidBlockNonce"));
++}

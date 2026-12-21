@@ -1,0 +1,136 @@
+--- a/crates/eces-tests/src/network.rs
++++ b/crates/eces-tests/src/network.rs
+@@ -44,11 +44,13 @@
+     Mystique,
+     /// Spiral.
+     Spiral,
++    /// Wasp.
++    Wasp,
+ }
+ 
+ impl Fork {
+     /// Every fork, in activation order.
+-    pub const ALL: [Self; 13] = [
++    pub const ALL: [Self; 14] = [
+         Self::Frontier,
+         Self::Homestead,
+         Self::GasReprice,
+@@ -62,6 +64,7 @@
+         Self::Magneto,
+         Self::Mystique,
+         Self::Spiral,
++        Self::Wasp,
+     ];
+ 
+     /// The name the fixtures give the fork.
+@@ -80,6 +83,7 @@
+             Self::Magneto => "Magneto",
+             Self::Mystique => "Mystique",
+             Self::Spiral => "Spiral",
++            Self::Wasp => "Wasp",
+         }
+     }
+ 
+@@ -110,6 +114,7 @@
+             Self::Magneto => Some("magnetoBlock"),
+             Self::Mystique => Some("mystiqueBlock"),
+             Self::Spiral => Some("spiralBlock"),
++            Self::Wasp => None, // five simultaneous activations below
+         }
+     }
+ }
+@@ -194,6 +199,11 @@
+         config.insert("chainId".into(), CHAIN_ID.into());
+         for fork in Fork::ALL {
+             if let (Some(key), Some(block)) = (fork.genesis_key(), self.activation(fork)) {
++                config.insert(key.into(), block.into());
++            }
++        }
++        if let Some(block) = self.activation(Fork::Wasp) {
++            for key in ["eip1153FBlock", "eip1559FBlock", "eip5656FBlock", "eip6780FBlock", "eip7702FBlock"] {
+                 config.insert(key.into(), block.into());
+             }
+         }
+@@ -248,13 +258,14 @@
+             Fork::Magneto => spec.etc_fork_activation(EtcHardfork::Magneto),
+             Fork::Mystique => spec.etc_fork_activation(EtcHardfork::Mystique),
+             Fork::Spiral => spec.etc_fork_activation(EtcHardfork::Spiral),
++            Fork::Wasp => spec.etc_fork_activation(EtcHardfork::Wasp),
+         };
+         condition.block_number()
+     }
+ 
+     #[test]
+     fn every_name_round_trips() {
+-        assert_eq!(Network::all().count(), 25);
++        assert_eq!(Network::all().count(), 27);
+         for network in Network::all() {
+             assert_eq!(Network::from_name(&network.to_string()), Some(network));
+         }
+--- a/crates/eces-tests/src/difficulty.rs
++++ b/crates/eces-tests/src/difficulty.rs
+@@ -82,6 +82,7 @@
+         Fork::Magneto => blocks.magneto,
+         Fork::Mystique => blocks.mystique,
+         Fork::Spiral => blocks.spiral,
++        Fork::Wasp => Some(match blocks.wasp { Some(block) => block, None => u64::MAX }),
+     };
+     block.expect("every fork is scheduled on mainnet")
+ }
+--- a/crates/eces-tests/src/state.rs
++++ b/crates/eces-tests/src/state.rs
+@@ -36,6 +36,8 @@
+     pub current_timestamp: U256,
+     /// Block difficulty.
+     pub current_difficulty: U256,
++    /// ECIP-1131 fixes this field at zero on Wasp.
++    pub current_base_fee: Option<U256>,
+ }
+ 
+ /// The fields of the transaction that the indexes of a post entry choose among. The signed
+@@ -72,6 +74,8 @@
+     pub max_fee_per_blob_gas: Option<IgnoredAny>,
+     /// See `max_fee_per_blob_gas`.
+     pub blob_versioned_hashes: Option<IgnoredAny>,
++    /// The signed authorization list is executed from the canonical txbytes.
++    pub authorization_list: Option<Vec<serde_json::Value>>,
+ }
+ 
+ fn optional_address<'de, D: Deserializer<'de>>(
+@@ -206,6 +210,9 @@
+             "the fixture's state has root {root}, its hash is {}",
+             post.hash
+         )));
++    }
++    if test.env.current_base_fee != (fork == Fork::Wasp).then_some(U256::ZERO) {
++        return Err(differs("unexpected fixture base fee".to_string()));
+     }
+     let env = block_env(&test.env).map_err(differs)?;
+     let pre = exec::state(&test.pre).map_err(differs)?;
+@@ -285,6 +292,7 @@
+     // A dynamic fee transaction has the two caps and no gas price, any other the gas price alone.
+     let caps = tx.is_dynamic_fee().then(|| u256(tx.max_fee_per_gas()));
+     let fields = [
++        ("authorization count", tx.authorization_list().map(|a| a.len()) == template.authorization_list.as_ref().map(Vec::len)),
+         ("sender", tx.signer() == template.sender),
+         ("nonce", U256::from(tx.nonce()) == template.nonce),
+         ("gas limit", U256::from(tx.gas_limit()) == gas_limit),
+--- a/crates/eces-tests/src/exec.rs
++++ b/crates/eces-tests/src/exec.rs
+@@ -246,6 +246,8 @@
+ /// rule is named by that rule.
+ fn block_exception(err: &ConsensusError, name: &str) -> bool {
+     let expected = match err {
++        ConsensusError::BaseFeeMissing => "INCORRECT_BLOCK_FORMAT",
++        ConsensusError::BaseFeeDiff(_) => "INVALID_BASEFEE_PER_GAS",
+         ConsensusError::ExtraDataExceedsMax { .. } => "EXTRA_DATA_TOO_BIG",
+         ConsensusError::ParentBlockNumberMismatch { .. } => "INVALID_BLOCK_NUMBER",
+         ConsensusError::TimestampIsInPast { .. } => "INVALID_BLOCK_TIMESTAMP_OLDER_THAN_PARENT",
+@@ -472,6 +474,7 @@
+ ) -> Result<Executed, Rejection> {
+     let header = Header {
+         number: env.number,
++        base_fee_per_gas: network.activation(crate::Fork::Wasp).filter(|b| *b <= env.number).map(|_| 0),
+         beneficiary: env.coinbase,
+         difficulty: env.difficulty,
+         gas_limit: env.gas_limit,

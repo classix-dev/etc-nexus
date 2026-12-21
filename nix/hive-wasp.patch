@@ -1,0 +1,169 @@
+diff --git a/simulators/ethereum/consensus/main.go b/simulators/ethereum/consensus/main.go
+index 39a709f..2f0176e 100644
+--- a/simulators/ethereum/consensus/main.go
++++ b/simulators/ethereum/consensus/main.go
+@@ -27,6 +27,7 @@ func main() {
+ 		// ETC consensus suite: loads all test directories, filters to ETC-compatible
+ 		// forks (Frontier through Berlin), runs only against clients with "etc" role.
+ 		makeETCSuite("consensus-etc"),
++		makeWaspSuite(),
+ 	}
+ 	client := hivesim.New()
+ 	for _, suite := range suites {
+@@ -319,6 +320,9 @@ func (tc *testcase) run(t *hivesim.T) {
+ 		}
+ 	}
+ 	tc.updateEnv(env)
++	if tc.etcMode && isWasp(tc.blockTest.json.Network) {
++		env["HIVE_CHAIN_ID"] = "61"
++	}
+ 	genesisTarget := strings.Replace(genesis, root, "", 1)
+ 	files := map[string]string{
+ 		genesisTarget: genesis,
+diff --git a/simulators/ethereum/consensus/wasp.go b/simulators/ethereum/consensus/wasp.go
+new file mode 100644
+index 0000000..c9594bc
+--- /dev/null
++++ b/simulators/ethereum/consensus/wasp.go
+@@ -0,0 +1,98 @@
++package main
++
++import (
++	"fmt"
++	"github.com/ethereum/go-ethereum/common"
++	"github.com/ethereum/hive/hivesim"
++	"os"
++	"path/filepath"
++	"regexp"
++	"strings"
++)
++
++func isWasp(net string) bool { return net == "Wasp" || net == "SpiralToWaspAt5" }
++
++func init() {
++	for name, height := range map[string]int{"Wasp": 0, "SpiralToWaspAt5": 5} {
++		etcEnvForks[name] = map[string]int{"HIVE_ETC_WASP_BLOCK": height, "HIVE_ETC_SPIRAL_BLOCK": 0}
++	}
++}
++
++// Read only the two pinned ETC networks. An empty shard or an unknown
++// network must never turn into an apparently successful campaign.
++func walkWasp(root string, filter *regexp.Regexp, emit func(testcase)) error {
++	count := 0
++	for _, dir := range []string{"for_spiraltowaspat5", "for_wasp"} {
++		err := filepath.Walk(filepath.Join(root, "blockchain_tests", dir), func(path string, info os.FileInfo, err error) error {
++			if err != nil {
++				return err
++			}
++			if info.IsDir() || !strings.HasSuffix(path, ".json") {
++				return nil
++			}
++			var cases map[string]BlockTest
++			if err := common.LoadJSON(path, &cases); err != nil {
++				return fmt.Errorf("%s: %w", path, err)
++			}
++			if len(cases) == 0 {
++				return fmt.Errorf("no cases in %s", path)
++			}
++			for name, block := range cases {
++				if !filter.MatchString(name) {
++					continue
++				}
++				if !isWasp(block.json.Network) {
++					return fmt.Errorf("unexpected network %q in %s", block.json.Network, path)
++				}
++				tc := testcase{blockTest: block, name: name, filepath: path, etcMode: true}
++				if err := tc.validate(); err != nil {
++					return err
++				}
++				emit(tc)
++				count++
++			}
++			return nil
++		})
++		if err != nil {
++			return err
++		}
++	}
++	if count == 0 {
++		return fmt.Errorf("no Wasp cases matched %s", filter)
++	}
++	return nil
++}
++func makeWaspSuite() hivesim.Suite {
++	suite := hivesim.Suite{Name: "consensus-wasp", Description: "Classix Wasp and SpiralToWaspAt5 blockchain fixtures, chain 61"}
++	suite.Add(hivesim.TestSpec{Name: "Wasp loader", AlwaysRun: true, Run: func(t *hivesim.T) {
++		clients, err := t.Sim.ClientTypes()
++		if err != nil {
++			t.Fatal(err)
++		}
++		var names []string
++		for _, c := range clients {
++			if c.HasRole("etc-wasp") {
++				names = append(names, c.Name)
++			}
++		}
++		if len(names) == 0 {
++			t.Fatal("missing etc-wasp client adapters")
++		}
++		root := os.Getenv("TESTPATH")
++		if root == "" {
++			t.Fatal("missing TESTPATH")
++		}
++		_, pat := t.Sim.TestPattern()
++		err = walkWasp(root, regexp.MustCompile(pat), func(tc testcase) {
++			for _, client := range names {
++				tc := tc
++				tc.clientType = client
++				t.Run(hivesim.TestSpec{Name: tc.name + "/" + client, Description: tc.filepath, Run: tc.run, AlwaysRun: true})
++			}
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++	}})
++	return suite
++}
+diff --git a/simulators/ethereum/consensus/wasp_test.go b/simulators/ethereum/consensus/wasp_test.go
+new file mode 100644
+index 0000000..9606f6e
+--- /dev/null
++++ b/simulators/ethereum/consensus/wasp_test.go
+@@ -0,0 +1,37 @@
++package main
++
++import (
++	"github.com/ethereum/hive/hivesim"
++	"os"
++	"regexp"
++	"testing"
++)
++
++func TestWaspInventory(t *testing.T) {
++	root := os.Getenv("NEXUS_FIXTURES")
++	if root == "" {
++		t.Skip("set NEXUS_FIXTURES to the unpacked fixture root")
++	}
++	counts := map[string]int{}
++	err := walkWasp(root, regexp.MustCompile("."), func(tc testcase) {
++		b := tc.blockTest.json
++		env := hivesim.Params{}
++		tc.updateEnv(env)
++		if b.Genesis.Difficulty == nil || b.Genesis.Timestamp == nil || env["HIVE_ETC_WASP_BLOCK"] == "" {
++			t.Fatalf("invalid vector %s", tc.name)
++		}
++		counts[b.Network]++
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Log(counts)
++	if counts["Wasp"] != 18803 || counts["SpiralToWaspAt5"] != 74 {
++		t.Fatal(counts)
++	}
++}
++func TestMissingWaspFiles(t *testing.T) {
++	if walkWasp(t.TempDir(), regexp.MustCompile("."), func(testcase) {}) == nil {
++		t.Fatal("accepted absent fixtures")
++	}
++}

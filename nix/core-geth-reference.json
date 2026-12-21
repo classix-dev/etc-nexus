@@ -1,0 +1,35 @@
+{
+  "attempts": [
+    {
+      "completed": 1797670446,
+      "hashes": {
+        "core-geth": "27165395875c893e2587c5e92de4dc254d4cc673ab86a6fb1d11a434d96c0bd6",
+        "fixtures": "1c70dae61cc75519a597b9776fd5457173eaf7659d51ed5cf79a86762b79da82",
+        "nar": "9b67cc453e97354156a65da98b35f5b9e845bab262ccae46ffe8d01d7fac9f0e"
+      },
+      "id": "20261219T085346Z-1"
+    },
+    {
+      "completed": 1797670467,
+      "hashes": {
+        "core-geth": "27165395875c893e2587c5e92de4dc254d4cc673ab86a6fb1d11a434d96c0bd6",
+        "fixtures": "1c70dae61cc75519a597b9776fd5457173eaf7659d51ed5cf79a86762b79da82",
+        "nar": "9b67cc453e97354156a65da98b35f5b9e845bab262ccae46ffe8d01d7fac9f0e"
+      },
+      "id": "20261219T085346Z-2"
+    }
+  ],
+  "client": "core-geth",
+  "derivation": "/nix/store/2ki9ihlp33kjfv3a350fg7zmc449i83q-core-geth-wasp-c15da84.drv",
+  "finished": 1797670467,
+  "inputSha256": "62e60f3731741ce5395799c86842cb15fe14bbb56a4199f46aef6ab1ce08a2cb",
+  "lockSha256": "b2208b813fc8b02c129cc6ff7aa43faaaa2b7fad15162a9b929e1735e73859cf",
+  "output": "/nix/store/bj6f335y0fgzcn0xvdsqc6s5v5a41qh5-core-geth-wasp-c15da84",
+  "revision": "c15da84cdf026b32667854ad29c2bebf654b9b91",
+  "schema": 1,
+  "sourceNar": "sha256-4/FGn11+Zg3lBE/c5sVXbrZlu6tLmub1qdlzy9VS8EI=",
+  "started": 1797670426,
+  "status": "reproduced",
+  "toolchain": "/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4",
+  "vendorNar": "sha256-o9MFyNYrd5Pms4IaCpRnQXipCP14mrhpJDinmdemZUY="
+}

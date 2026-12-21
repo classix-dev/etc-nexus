@@ -1,0 +1,6 @@
+{
+  "network": "local-devnet",
+  "clients": ["core-geth", "fukuii", "getc", "netc", "retc"],
+  "tx_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "block_number": "0x42"
+}

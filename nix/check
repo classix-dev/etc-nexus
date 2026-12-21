@@ -1,0 +1,15 @@
+#!/bin/sh
+# Check the package graph and cached fixed outputs without doing a build.
+set -eu
+cd "$(dirname "$0")/.."
+./nix/local flake check --no-build --no-update-lock-file
+paths=$(./nix/local eval --no-update-lock-file --raw .#packages.x86_64-linux --apply '
+  p: builtins.concatStringsSep "\n" (map toString [
+    p.fukuii.src p.core-geth.src p.getc.src p.betc.src p.netc.src
+    p.retc.src p.retc-wasp.src p.fukuii-wasp-oci p.wasp-fixtures
+    p.hive.src p.hive.goModules p.consensus-wasp.goModules
+    p.core-geth-wasp.src p.core-geth-wasp.goModules
+    p.getc-wasp.src p.getc-wasp.goModules
+  ])')
+# Paths come exclusively from the pinned package set, one per line.
+printf '%s\n' "$paths" | xargs ./nix/local store verify --no-trust

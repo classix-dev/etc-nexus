@@ -55,14 +55,14 @@ Look for active Hive test runs:
 ps aux | grep -E "hive.*--sim" | grep -v grep
 
 # Find active test log
-/bin/ls -lt /workspaces/etc-nexus/hive/workspace/logs/details/ | head -3
+/bin/ls -lt "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/details/ | head -3
 ```
 
 If tests are running, get current progress:
 
 ```bash
 # Count completed tests
-grep -c "^-- " /workspaces/etc-nexus/hive/workspace/logs/details/<latest-log>
+grep -c "^-- " "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/details/<latest-log>
 ```
 
 ### Step 2: Gather Current State

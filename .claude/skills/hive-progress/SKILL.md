@@ -31,7 +31,7 @@ Monitor the progress of a running Hive consensus test suite and optionally updat
 
 ```bash
 # Find the most recent simulator details log
-/bin/ls -lt /workspaces/etc-nexus/hive/workspace/logs/details/ | head -5
+/bin/ls -lt "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/details/ | head -5
 ```
 
 The active log will be the most recently modified file matching `*-simulator-*-0.log`.
@@ -40,7 +40,7 @@ The active log will be the most recently modified file matching `*-simulator-*-0
 
 ```bash
 # Count test entries (each test starts with "-- ")
-grep -c "^-- " /workspaces/etc-nexus/hive/workspace/logs/details/<log-file>
+grep -c "^-- " "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/details/<log-file>
 ```
 
 ### 3. Analyze Timestamps for Hibernation Gaps
@@ -49,7 +49,7 @@ Check client log distribution to find gaps (hibernation periods):
 
 ```bash
 # Get timestamp distribution of client logs
-/bin/ls -lt /workspaces/etc-nexus/hive/workspace/logs/core-geth/ | awk '{print $6, $7, $8}' | sort | uniq -c
+/bin/ls -lt "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/core-geth/ | awk '{print $6, $7, $8}' | sort | uniq -c
 ```
 
 Look for gaps >30 minutes between consecutive timestamps - these indicate hibernation.
@@ -110,4 +110,4 @@ Note: Hibernation gap detected 15:21-22:36 UTC (excluded from estimates)
 
 - If no active log found, check if hive is running: `ps aux | grep hive`
 - If timestamps show no recent activity, the test may have completed or stalled
-- Check `hive.json` for run metadata: `cat /workspaces/etc-nexus/hive/workspace/logs/hive.json`
+- Check `hive.json` for run metadata: `cat "${HIVE_LOG_DIR:?Set HIVE_LOG_DIR to the collected Hive logs}"/hive.json`

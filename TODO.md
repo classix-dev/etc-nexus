@@ -55,7 +55,7 @@ See [ECIP-1120](https://ecips.ethereumclassic.org/ECIPs/ecip-1120) and [ECIP-112
 
 ```bash
 # Build and run Hive
-cd /workspaces/nexus/hive
+cd "${HIVE_SOURCE:?}"
 export PATH=$PATH:/usr/local/go/bin
 go build .
 

@@ -1,0 +1,14 @@
+# Dedicated listener review template. Deny all sessions pending reviewed endpoint.
+ListenAddress @PRIVATE_LAB_ADDRESS@
+AllowUsers @JOB_USER@@@PRIVATE_DEV_ADDRESS@
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AuthorizedKeysFile @ROOT_MANAGED_DEV_PUBLIC_KEYS@
+DisableForwarding yes
+PermitTunnel no
+PermitTTY no
+PermitUserEnvironment no
+PermitUserRC no
+ForceCommand /bin/false

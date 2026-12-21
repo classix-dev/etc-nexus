@@ -42,47 +42,17 @@ Key environment variables the client should handle:
 - `HIVE_CHAIN_ID`, `HIVE_NETWORK_ID` - Chain configuration
 - `HIVE_FORK_*` - Fork block numbers
 
-### Use consensus-etc Suite for ETC Testing
+## Nix workflow
 
-**Preferred approach:** Use the `consensus-etc` suite, which automatically filters to ETC-compatible forks and targets only clients with the `etc` role:
-```bash
-# Recommended: use consensus-etc suite — pass multiple clients as comma-separated
-./hive --sim ethereum/consensus --sim.limit consensus-etc --client core-geth,besu-etc,nethermind-etc
+See [nix/README.md](nix/README.md). Use `./nix/check` in the configured development environment.
+Client sources are locked inputs. Track local changes as patches under
+`nix/`. The Hive source provides clients/ and simulators/ relative to
+its own root. Logs and run evidence belong outside the immutable source.
 
-# Single client
-./hive --sim ethereum/consensus --sim.limit consensus-etc --client core-geth
-
-# Filter by fork or test category
-./hive --sim ethereum/consensus --sim.limit "consensus-etc/Berlin" --client nethermind-etc
-./hive --sim ethereum/consensus --sim.limit "consensus-etc/.*bcValidBlockTest" --client besu-etc
-```
-
-**Multiple clients:** Hive accepts comma-separated `--client` values. It builds all images and runs the suite against each client in a single invocation. Always prefer this over running separate commands per client.
-
-The legacy `--sim.limit` approach still works but requires manual fork filtering.
-
-### Use --sim.parallelism for Faster Test Runs
-
-**Always pass `--sim.parallelism 4` when running consensus tests.** The default parallelism of 1 makes large test runs extremely slow. Use 4 for a good balance of speed and resource usage:
-```bash
-# Recommended: run with parallelism 4
-./hive --sim ethereum/consensus --sim.limit consensus-etc --client core-geth --sim.parallelism 4
-
-# For machines with more resources, can go higher
-./hive --sim ethereum/consensus --sim.limit consensus-etc --client core-geth --sim.parallelism 8
-```
-
-Without `--sim.parallelism`, tests run serially (~5s per test = hours for full suite).
-
-### ETC Clients Only Support Pre-Merge Forks
-
-ETC clients (core-geth, besu-etc, nethermind-etc) only support forks up through Berlin/Spiral. Post-merge tests (Paris, Shanghai, Cancun) will fail with misleading "unknown client type" errors. The `consensus-etc` suite handles this automatically.
-
-| ETH Fork | ETC Equivalent | Supported |
-|----------|----------------|-----------|
-| Frontier — Berlin | Frontier — Magneto | Yes |
-| London | Spiral (partial) | Partial (no EIP-1559) |
-| Paris (Merge) and later | N/A | No |
+Keep commits local. No remote writes, client execution in the development
+environment, or deployment from the build workflow. Only explicitly approved tests
+may run in the independently verified offline lab. Historical Hive commands
+and compatibility notes do not authorize runs or establish WASP readiness.
 
 ## Documentation Pattern
 
@@ -117,75 +87,12 @@ Project-specific skills are defined in `.claude/skills/`:
 - `/sync-docs [--commit]` - Synchronize SITREP.md (status) and TODO.md (future plans only)
 - `/wrapup [message]` - Update prompt log and commit all changes (run at end of significant sessions)
 - `/promptlog` - Generate PROMPTLOG.md from session history
-- `/submodule-push [name]` - Push submodule changes to fork
-- `/hive-run [simulator] [--client name]` - Build and run Hive integration tests
+- `/hive-run [simulator] [--client name]` - Check Nix Hive inputs for offline lab staging
 - `/hive-progress [--update]` - Check progress of running Hive tests and update SITREP.md
 - `/hourly-monitor [--max-iterations N]` - Start automated hourly loop to monitor tests, update SITREP.md, and commit
 - `/report <topic>` - Create structured reports with Discord-friendly summaries
 
 **End of session:** Run `/wrapup` to commit changes, or `/handoff` if context is full and work will continue in a new session.
-
-## GitHub Access
-
-The `gh` CLI is configured with a fine-grained Personal Access Token scoped to specific repositories.
-
-### Authorized Repositories
-
-- `IstoraMandiri/etc-nexus` (this repo)
-- `IstoraMandiri/hive` (Hive fork)
-- `IstoraMandiri/core-geth` (core-geth fork)
-
-### Token Permissions
-
-- **Contents**: Read and write (push commits, create branches)
-- **Metadata**: Read (required)
-
-Use `/submodule-push` skill for pushing changes in submodules.
-
-## Project Structure
-
-```
-etc-nexus/
-├── hive/                  # Submodule: IstoraMandiri/hive (fork of ethereum/hive)
-│   ├── clients/
-│   │   ├── core-geth/     # ETC client (Go)
-│   │   ├── besu-etc/      # ETC client (Java)
-│   │   └── nethermind-etc/ # ETC client (C#)
-│   └── simulators/ethereum/consensus/
-│       ├── main.go        # Includes consensus-etc suite
-│       └── etc_forks.go   # ETC fork env mappings
-├── core-geth/             # Submodule: IstoraMandiri/core-geth
-├── nethermind-etc-plugin/ # Submodule: IstoraMandiri/nethermind-etc-plugin
-├── .devcontainer/         # Docker-in-Docker dev environment
-├── .claude/
-│   ├── skills/            # Project-specific Claude skills
-│   ├── hooks/             # Hook scripts
-│   └── settings.json
-├── CLAUDE.md              # This file - Agent instructions
-├── SITREP.md              # Single source of truth for current status
-├── TODO.md                # Future work only
-├── README.md              # Brief overview with links
-├── PROMPTLOG.md           # Session prompt history
-└── reports/               # Technical reports and analysis
-```
-
-## Key Context
-
-- **Goal**: Test ECIP-1120 and ECIP-1121 implementations using Hive
-- **Hive**: Ethereum's integration testing framework using Docker containers
-- **ETC clients**: core-geth (Go), besu-etc (Java), nethermind-etc (C#)
-- Hive orchestrates client containers and runs test simulators against them
-- Client definitions added for all three ETC clients in our Hive fork
-- `consensus-etc` suite implemented for streamlined ETC testing
-
-## Hive Basics
-
-- Client definitions live in `hive/clients/<name>/`
-- Simulators live in `hive/simulators/<category>/<name>/`
-- Clients are Docker containers configured via environment variables (HIVE_*)
-- ETC clients have the `etc` role in their `hive.yaml`
-- Use `/hive-run` skill to build and run tests
-- **Always use `--sim.parallelism 4`** (or higher) for consensus test runs
 
 ## References
 

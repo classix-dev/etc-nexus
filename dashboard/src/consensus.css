@@ -1,0 +1,49 @@
+.scopeNote,.consensusResults{--auditText:#aeb5c9;--auditReview:#efc477;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.55;color:var(--auditText)}
+.scopeNote{display:flex;align-items:flex-start;gap:10px;background:#1a1c29;border:1px solid #303344;padding:12px 14px;border-radius:10px;margin:8px 0 15px;text-align:left;white-space:normal}
+.scopeNote>svg{color:#bfaafa;margin:1px 0}
+.scopeNote .scopeStats,.consensusSummary,.consensusValues{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px}
+.scopeNote .scopeStats strong,.consensusResults strong{color:#e1e5f2;font-weight:570}
+.scopeNote .scopeStats span,.consensusValues>span{white-space:nowrap}
+.scopeNote .needsReview,.consensusValues .needsReview{color:var(--auditReview)}
+.scopeNote p,.coverage .scopeNote p{font-size:12px;line-height:1.55;margin:4px 0 0;color:#b6bcd0}
+.consensusSummary{padding:12px 0;align-items:center}
+.consensusSummary strong{margin-right:auto;font-size:13px}
+.consensusSummary span{display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.consensusSummary i{height:8px;width:8px;border-radius:2px}
+.outcomeBar{display:flex;min-width:0;height:7px;border-radius:4px;background:#2b2e3e;overflow:hidden}
+.outcomeBar i{flex:0 0 0}
+:is(.consensusSummary,.outcomeBar) i.passed{background:var(--accent)}
+:is(.consensusSummary,.outcomeBar) i.failed{background:#ff808a}
+:is(.consensusSummary,.outcomeBar) i.review{background:#efc477}
+:is(.consensusSummary,.outcomeBar) i.unsupported{background:repeating-linear-gradient(125deg,#454964 0 3px,#676c8a 3px 5px)}
+:is(.consensusSummary,.outcomeBar) i.pending{background:#2b2e3e}
+.consensusLine{display:grid;align-items:center;grid-template-columns:165px minmax(120px,1fr) minmax(225px,38%);gap:22px;padding:12px 0;border-top:1px solid var(--line)}
+.consensusName{display:grid;gap:2px}
+.consensusName>span{font-size:11px}
+.consensusValues{justify-content:flex-end;gap:2px 12px;text-align:right}
+.consensusValues .clean{color:var(--accent)}
+.consensusResults>small{display:block;margin:6px 0;color:#9da3ba;font-size:11px}
+.consensusCardMeta{display:flex;gap:2px 10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+.consensusCardMeta .needsReview{color:#efc477}
+@container(max-width:830px){
+ .consensusLine{grid-template-columns:auto 1fr;gap:8px 10px}
+ .consensusLine .outcomeBar{grid-column:1/-1;grid-row:2}
+ .consensusSummary strong{width:100%;margin-bottom:4px}
+}
+@container(max-width:480px){
+ .consensusSummary{gap:4px 10px}
+ .consensusLine{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+ .consensusName{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:1px 6px}
+ .consensusValues{font-size:11px;justify-content:flex-start}
+ .scopeNote{padding:10px;gap:7px}
+ .scopeNote .scopeStats{gap:2px 10px}
+ .scopeNote .scopeStats strong{width:100%}
+}
+.consensusResults .consensusLine[data-coverage=Unsupported] strong{color:#b6bdd0}
+.consensusResults .consensusSummary,.consensusLine{font-feature-settings:"tnum"}
+.consensusLine .outcomeBar i:not(.passed):not(.pending){min-width:2px}
+.consensusResults .consensusValues .misses{margin-left:-5px}
+.coverage .suiteHead h4 span{text-transform:none;color:#bfc5da;font-weight:450}
+@container(max-width:195px){
+ .clientPage .coverageGrid section:has(.outcomeBar) .groupResult:has(.misses){flex-wrap:wrap;gap:3px}
+}

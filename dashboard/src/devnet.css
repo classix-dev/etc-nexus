@@ -1,0 +1,38 @@
+.devnetPanel{margin-block:18px;padding:20px 24px;font-size:13px;break-inside:avoid}
+.devnetPanel :is(.devnetTop,.devnetName,.devnetStatus,.devnetNodes,.devnetNodes a,.devnetIcon,summary,.devnetMetrics){display:flex;align-items:center}
+.devnetTop{gap:16px;justify-content:space-between}
+.devnetName{gap:13px}
+.devnetIcon{width:38px;height:38px;border-radius:12px;background:#222635;color:#c6ccde;justify-content:center;flex-shrink:0}
+.devnetPanel h2{font-size:16px;letter-spacing:-.02em}
+.devnetPanel p{font-size:12px;color:#b6bbce;line-height:1.5;margin-top:4px}
+.devnetStatus{gap:6px;padding:6px 10px;border-radius:20px;color:#c2c8db;background:#232734;font-size:12px;font-weight:600;white-space:nowrap}
+.devnetPanel[data-devnet-state="passed"] .devnetStatus{color:var(--accent);background:#17312b}
+.devnetPanel[data-devnet-state="incomplete"] .devnetStatus{color:#ffbd73;background:#312523}
+.devnetPanel[data-devnet-state="running"] .devnetStatus{color:#8dcbff;background:#15293e}
+.devnetNodes{gap:8px;flex-wrap:wrap;margin-block:17px}
+.devnetNodes a{gap:8px;border:1px solid #303442;border-radius:7px;padding:7px 11px;font-size:12px;font-weight:550;transition:background .14s}
+.devnetNodes a:hover,.devnetNodes a:focus-visible{background:#272b38}
+.devnetNodes a span{width:8px;height:8px;border-radius:50%}
+.devnetNodes a svg{color:var(--muted)}
+.devnetPanel details{border-top:1px solid var(--line)}
+.devnetPanel summary{gap:8px;color:#bfc5d7;cursor:pointer;padding-top:14px;font-size:12px;list-style:none}
+.devnetPanel summary::-webkit-details-marker{display:none}
+.devnetPanel summary svg:last-child{margin-left:auto}
+.devnetPanel details[open] summary svg:last-child{transform:rotate(180deg)}
+.devnetDetail{padding-top:8px;line-height:1.6}
+.devnetDetail p{max-width:90ch}
+.devnetDetail time,.devnetMetrics,.devnetDetail dt{font-size:12px;color:var(--muted)}
+.devnetDetail time{display:block;margin-top:10px}
+.devnetMetrics{gap:6px 18px;flex-wrap:wrap;margin-top:12px}
+.devnetMetrics b{margin-left:4px;color:#eaeef8;font-variant-numeric:tabular-nums}
+.devnetDetail dl div{display:grid;grid-template-columns:92px 1fr;gap:6px;margin:6px 0}
+.devnetDetail dd{margin:0;overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){
+ .devnetPanel{padding:16px}
+ .devnetName .devnetIcon{display:none}
+ .devnetTop{align-items:flex-start;gap:8px}
+ .devnetPanel h2{line-height:26px}
+ .devnetNodes{gap:6px}
+ .devnetNodes a{padding:6px 8px;gap:5px}
+ .devnetDetail dl div{display:block}
+}

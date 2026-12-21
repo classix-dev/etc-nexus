@@ -1,152 +1,84 @@
-# ETC Nexus
+<p align="center">
+  <img src="dashboard/mark.svg" width="76" height="76" alt="">
+</p>
 
-A workspace for developing and testing Ethereum Classic protocol changes using the Hive testing framework, with a focus on AI-assisted development.
+<h1 align="center">ETC Nexus</h1>
 
-## Project Status
+<p align="center"><strong>Build, test and compare Ethereum Classic clients.</strong></p>
 
-**See [SITREP.md](SITREP.md)** for current test progress, what's working, and recent updates.
+<p align="center">
+  <a href="https://nexus.classix.dev/">Dashboard</a> &nbsp;
+  <a href="https://nexus.classix.dev/tests">Tests</a> &nbsp;
+  <a href="https://nexus.classix.dev/benchmarks">Benchmarks</a> &nbsp;
+  <a href="https://nexus.classix.dev/reports">Reports</a>
+</p>
 
-**See [TODO.md](TODO.md)** for planned next steps and future work.
+ETC Nexus brings reproducible builds, consensus tests, peer-to-peer networking
+and local devnet experiments together in one repository. Select a client to
+explore its builds, test history and failures.
 
-### Test Results
+[Betc](https://nexus.classix.dev/clients/betc) ·
+[Core-Geth](https://nexus.classix.dev/clients/core-geth) ·
+[Fukuii](https://nexus.classix.dev/clients/fukuii) ·
+[Getc](https://nexus.classix.dev/clients/getc) ·
+[NetC](https://nexus.classix.dev/clients/netc) ·
+[RetC](https://nexus.classix.dev/clients/retc)
 
-Three ETC clients validated against the ethereum/tests consensus suite:
+## What can you test?
 
-| Client | Suite | Tests | Passed | Pass Rate | Status |
-|--------|-------|-------|--------|-----------|--------|
-| core-geth | legacy | 32,616 | 32,595 | 99.94% | Complete |
-| core-geth | legacy-cancun | 111,983 | 111,893 | 99.92% | Complete |
-| besu-etc | legacy | 32,616 | 32,613 | 99.99% | Complete |
-| nethermind-etc | consensus-etc (partial) | 167 | 166 | 99.4% | In progress |
+| Area | What to check |
+| --- | --- |
+| [Nix builds](nix/README.md) | Do clean builds match, and does the OCI image contain the verified binary? |
+| [Native WASP](https://github.com/classix-dev/ethereum-classic-execution-specs/releases/tag/tests-wasp%40v0.1.0) | Does the client validate transactions and produce the expected state across fork activation? |
+| [Hive](nix/hive-local.go) | Can the packaged client import the fixture blocks and reach the expected chain head? |
+| [Consensus and legacy](docs/hive-history.md) | Which earlier ETC rules and legacy Ethereum test cases does the client support? |
+| [P2P sync](nix/cross-peer.go) | Can two clients connect and sync to the same block hash and state root? |
+| [Kurtosis](kurtosis/README.md) | Do local devnet clients agree that a transaction succeeded in the same canonical block? |
+| [Benchmarks](https://nexus.classix.dev/benchmarks) | How do throughput, elapsed time, CPU and memory compare for the same workload? |
 
-### ETC Clients
+Native and Hive runners can exercise the same fixture, so adding their totals
+would count some cases twice. Betc currently has a baseline package only.
+The [test guide](https://nexus.classix.dev/about) explains coverage gaps.
 
-| Client | Language | Fork Support | Status |
-|--------|----------|-------------|--------|
-| [core-geth](https://github.com/etclabscore/core-geth) | Go | Frontier — Spiral | Baseline complete |
-| [besu-etc](https://github.com/hyperledger/besu) | Java | Frontier — Berlin | Baseline complete |
-| [nethermind-etc](https://github.com/ETCCooperative/nethermind-etc-plugin/releases) | C# | Frontier — Berlin | Initial tests passing |
+## Local devnet testing with Kurtosis
 
-## Purpose
+The [local devnet config](kurtosis/configs/local-devnet.json) lists every
+participant in one `clients` array. Core-Geth, Fukuii, Getc, NetC and RetC
+must agree on the transaction's canonical block and state root.
 
-ETC Nexus enables AI-assisted development and testing of ECIP implementations. By submoduling both the Hive testing framework and ETC clients, an agent can:
+The [Kurtosis package](kurtosis/devnet/main.star) checks existing services
+on the private example chain. [Validate the config offline](kurtosis/README.md#offline-build-and-tests)
+with `nexus-kurtosis check-config`. The Nix build tests the example with
+simulated RPC replies. Live execution requires a separately approved local
+environment. Shared networks are outside this configuration.
 
-- Implement protocol changes in client code
-- Create corresponding test cases in Hive
-- Run tests and iterate on fixes
-- Push changes to respective repositories
+## Develop offline
 
-Target ECIPs:
-- **ECIP-1120** - Implementation and testing
-- **ECIP-1121** - Implementation and testing
+A normal checkout contains the source tree. The [flake](flake.nix) and
+[lock file](flake.lock) pin [etc-nix](https://github.com/classix-dev/etc-nix),
+client revisions and Hive. The [Nexus overlay](nix/packages.nix) defines the
+packages and fixture hashes. No Git submodules are required.
 
-## Architecture
+Set `NEXUS_NIX_STORE` to the absolute path of the staged local store root.
+These commands verify the package graph and cached inputs, then preview a
+Getc build without running a client.
 
-```
-etc-nexus/
-├── hive/                 # Fork of ethereum/hive
-│   ├── clients/
-│   │   ├── core-geth/    # ETC client definition
-│   │   ├── besu-etc/     # ETC client definition
-│   │   └── nethermind-etc/ # ETC client definition
-│   └── simulators/
-│       └── ethereum/consensus/  # Includes consensus-etc suite
-├── core-geth/            # Fork of etclabscore/core-geth
-├── nethermind-etc-plugin/ # Nethermind ETC plugin
-├── .claude/
-│   └── skills/           # Claude Code skills for workflow automation
-└── .devcontainer/        # Docker-in-Docker dev environment
-```
-
-## Submodules
-
-| Submodule | Upstream | Fork | Purpose |
-|-----------|----------|------|---------|
-| `hive/` | [ethereum/hive](https://github.com/ethereum/hive) | [IstoraMandiri/hive](https://github.com/IstoraMandiri/hive) | Test orchestration, ETC simulators |
-| `core-geth/` | [etclabscore/core-geth](https://github.com/etclabscore/core-geth) | [IstoraMandiri/core-geth](https://github.com/IstoraMandiri/core-geth) | ECIP implementation |
-| `nethermind-etc-plugin/` | [ETCCooperative/nethermind-etc-plugin](https://github.com/ETCCooperative/nethermind-etc-plugin) | [IstoraMandiri/nethermind-etc-plugin](https://github.com/IstoraMandiri/nethermind-etc-plugin) | Nethermind ETC support |
-
-### Fork Changes
-
-**hive** (6 commits ahead of upstream):
-- Added `core-geth` client definition with ETC-specific configuration (genesis mapper, `--fakepow` support, TTD fix for pre-merge tests)
-- Added `besu-etc` client definition with ETC fork mappings (Atlantis, Agharta, Phoenix, Thanos, Magneto, Mystique, Spiral)
-- Added `nethermind-etc` client definition using [diega/nethermind_etc](https://github.com/diega/nethermind_etc) binary with ETC plugin
-- Implemented `consensus-etc` test suite that auto-filters to ETC-compatible forks (Frontier through Berlin) and targets clients with the `etc` role
-- Added `etc_forks.go` with ETC fork environment variable mappings
-
-**core-geth** (mirror of upstream, 0 commits ahead):
-- No changes — fork exists as a stable reference for Hive client builds
-
-**nethermind-etc-plugin** (1 commit ahead of [upstream releases](https://github.com/ETCCooperative/nethermind-etc-plugin/releases)):
-- Fixed plugin conflict where `EthashChainSpecEngineParametersBase` implemented `IChainSpecEngineParameters` with EngineName "Ethash", colliding with Nethermind's built-in engine and causing "Multiple seal engines in chain spec" errors
-- Solution: removed interface from base class so only `EtchashChainSpecEngineParameters` (EngineName "Etchash") is discovered by Nethermind's type system
-
-## Hive Test Suites
-
-### consensus-etc (ETC-specific)
-
-The `consensus-etc` suite automatically filters ethereum/tests to forks supported by ETC (Frontier through Berlin) and runs only against clients with the `etc` role. No manual `--sim.limit` filtering needed.
-
-```bash
-# Run all ETC-compatible consensus tests (use --sim.parallelism for speed)
-./hive --sim ethereum/consensus --sim.limit consensus-etc --client core-geth --sim.parallelism 4
-
-# Filter by fork or test category
-./hive --sim ethereum/consensus --sim.limit "consensus-etc/Berlin" --client core-geth --sim.parallelism 4
-./hive --sim ethereum/consensus --sim.limit "consensus-etc/.*bcValidBlockTest" --client nethermind-etc --sim.parallelism 4
+```sh
+./nix/check
+./nix/local build --no-link --dry-run --no-update-lock-file .#getc-wasp
 ```
 
-### Legacy ETH Suites
+Use the [mock coordinator](nexus/README.md) to exercise checkpoint recovery
+and the [dashboard guide](dashboard/README.md) to explore recorded runs.
+Keep client execution in the independently verified, isolated lab. Each
+live test scope requires approval.
 
-| Suite | Directory | Total Tests | Description |
-|-------|-----------|-------------|-------------|
-| `legacy` | LegacyTests/Constantinople/BlockchainTests | 32,616 | Constantinople-era tests |
-| `legacy-cancun` | LegacyTests/Cancun/BlockchainTests | 111,983 | Tests up to Cancun fork |
-| `consensus` | BlockchainTests | 1,148 | Current tests (Cancun/Prague) |
+## Background
 
-### Fork Compatibility
-
-| ETH Fork | ETC Equivalent | Supported |
-|----------|----------------|-----------|
-| Frontier | Frontier | Yes |
-| Homestead | Homestead | Yes |
-| EIP150 (Tangerine) | Die Hard | Yes |
-| EIP158 (Spurious) | Gotham | Yes |
-| Byzantium | Atlantis | Yes |
-| Constantinople | Agharta | Yes |
-| Petersburg | Agharta | Yes |
-| Istanbul | Phoenix | Yes |
-| Berlin | Magneto | Yes |
-| London | Spiral | Partial |
-| Paris (Merge) | N/A | No |
-
-## Workflow
-
-1. **Implement** - Modify client code to implement ECIP
-2. **Define** - Add/update client definition in `hive/clients/`
-3. **Test** - Run tests via `consensus-etc` suite
-4. **Iterate** - Fix issues, re-run tests
-5. **Push** - Commit and push to respective forks
-
-## Claude Skills
-
-| Skill | Description |
-|-------|-------------|
-| `/pickup` | Resume work from previous session |
-| `/handoff` | Prepare for context handoff |
-| `/wrapup` | End session (commit all changes) |
-| `/hive-run` | Build and run Hive integration tests |
-| `/submodule-push` | Push submodule changes to fork |
-| `/report` | Create structured reports |
-
-## Prior Art
-
-Built on [Ethereum Hive](https://github.com/ethereum/hive), the integration testing framework used by the Ethereum Foundation. See [ETC Community Call #45](https://cc.ethereumclassic.org/calls/45) for background discussion on adapting Hive for ETC.
-
-## Development
-
-Requires VS Code with Dev Containers extension, or a Docker-capable environment.
+Nexus builds on [Ethereum Hive](https://github.com/ethereum/hive).
+[ETC Community Call #45](https://cc.ethereumclassic.org/calls/45) covers the
+original adaptation for ETC. The [Hive history](docs/hive-history.md) records
+the early client changes, fork mappings and results.
 
 ## License
 

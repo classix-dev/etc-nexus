@@ -1,0 +1,201 @@
+{
+  "buildId": "nix-20261219T045143Z",
+  "revision": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+  "image": "8739380339756e8df8a959b953477fcae2281f79611047911cb6b6b6eb53be5f",
+  "manifest": "6061856fdb97654d581899de637c9edc5b332e9a104819d4ae885947e38d081e",
+  "updated": 1797663370,
+  "failures": [
+    {
+      "name": "test_create_collision.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test-balance_0-correct-initcode]",
+      "expected": "0x9e280e46c1a2f3473f028496f3ff99ff8b72396f5670917484e23ad13ef78438",
+      "actual": "0x6bfbd59040e211c98734f135ea91c2ce8e724349ac1106b52084bce71cab2f7f",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test-balance_1-correct-initcode]",
+      "expected": "0x0515989ae05d8a5d90ae0a75e5cc25416a07be6581ff243b9d40519f3e0b7cd6",
+      "actual": "0xffea09bcbfcae013cb483e13bba8234e8ca1b22b98f4c21e69fd15207a80d2d0",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test-balance_0-correct-initcode]",
+      "expected": "0xcb94fe6b359384c59a12b8465c6f0bf65f8f29b012d01f31f02db848ee0a9c70",
+      "actual": "0xb78f92bf094239711aadbcd0e994bc26c8bcc3e8d8835521c877dd7eab01eb25",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test-balance_1-correct-initcode]",
+      "expected": "0xb2eb5fcfa34288f39068a6878569bc9b6672728eaa782709a8790349d2c58f8f",
+      "actual": "0xd64add989dd2b450724e009199f01406045a71a41313040c44220773247292dc",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target_later_tx[fork_Wasp-blockchain_test]",
+      "expected": "0x91551d17ecb7169b023516dd8a935b3382f475254f46d0c9eddfe8f03111ee5b",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_0-blockchain_test_from_state_test-balance_0-correct-initcode]",
+      "expected": "0x1264d3188466ae6b5bcba43029e36036ffb4bea912cb4b1423afea5cfe836786",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_0-blockchain_test_from_state_test-balance_1-correct-initcode]",
+      "expected": "0xfbcf537edc26b4180d9dec2aea729539a97e45ed1175fba3c7f24df021b26e14",
+      "actual": "0xe46adae103196e87987ecf8bad3efde8f7893d9e8eda15b6708006d2477d1110",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_1-blockchain_test_from_state_test-balance_0-correct-initcode]",
+      "expected": "0x19c33e4e1f5627e767fd09b532228bfea36ed19863cb3212336733a8ec5a8a37",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_1-blockchain_test_from_state_test-balance_1-correct-initcode]",
+      "expected": "0x0fc6d0585b8ceef28119778a6c878506828bca9314d02ef75b7804907ce595e1",
+      "actual": "0xe46adae103196e87987ecf8bad3efde8f7893d9e8eda15b6708006d2477d1110",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_2-blockchain_test_from_state_test-balance_0-correct-initcode]",
+      "expected": "0x4d9028a84134be8077a25d0c7ab862c2cb2e57810c425e4b344cfe8e1736ebfc",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_collision.py::test_create_tx_storage_only_target[fork_Wasp-tx_type_2-blockchain_test_from_state_test-balance_1-correct-initcode]",
+      "expected": "0x33046d8af59eeec0d97dcb4661e2ad800f474069178f775ff563a4dcbd373250",
+      "actual": "0xe46adae103196e87987ecf8bad3efde8f7893d9e8eda15b6708006d2477d1110",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test-balance_0-success]",
+      "expected": "0x6e16fdd420567ebe92ae5030e15c1123efacbc71d76ed8bb2fe88ca23049e202",
+      "actual": "0x7d299383b95e749e8e981fa547658c2480e89d278e27e7ac993b24e388351d88",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test-balance_1-success]",
+      "expected": "0x1909202c62b31c564c04c084d596ecc4bc0ab22729ac7d586e4ae324d47b5e3c",
+      "actual": "0x6a93ab634edce5f5e27a80cb4592b311c973ad09c25501082108d0c1825104a8",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test-balance_0-success]",
+      "expected": "0xa8a9d2fb85b9c6ac6182365b0a0a4448f52018e24cab70d3e02a906049b82ef9",
+      "actual": "0x11a93f335c26d4aeb1c3f085dc5080ef983dcaab5a4c943ce2352126e7a1951f",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_opcode_storage_only_target[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test-balance_1-success]",
+      "expected": "0x83020f4473926f8ce5a2115a605e553967bc8cc97a758ddb8a88bd712d46c9de",
+      "actual": "0x56258f444d288766258fd009617e867ab8f644024b32a6ef32f139de8e9fc0d1",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_tx_storage_only_target_later_tx[fork_Wasp-blockchain_test]",
+      "expected": "0xbbd306b65682fe387f532d3b453c149e1cdaa99c9c5e43045cfed0b39af7c33f",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_tx_storage_only_target[fork_Wasp-blockchain_test_from_state_test-balance_0-success]",
+      "expected": "0xc4dd53c5fc84697d4cc82e6b3e71badc116795898ea3081650f8d4bf8298b4ce",
+      "actual": "0x7830f4f47208e3789c5d18d00347bd75500f6ab93ecbd59c36acd25492891680",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create_storage_only_target.py::test_create_tx_storage_only_target[fork_Wasp-blockchain_test_from_state_test-balance_1-success]",
+      "expected": "0xb67575a59a12104e083dd5f68ea922c9f34706db9adbf3e528f847fc8df20cb0",
+      "actual": "0xe46adae103196e87987ecf8bad3efde8f7893d9e8eda15b6708006d2477d1110",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create2collision_storage.py::test_create2collision_storage[fork_Wasp-blockchain_test_from_state_test-d0]",
+      "expected": "0x36f3c870eb5f0a07954ca30c39fd5f1ddf72f4cba902d1c39ec15aa8f7fb2b29",
+      "actual": "0x082ace7810a471ece1ea249201a92dda23b459340e10be4ded8e08629c3d689d",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create2collision_storage.py::test_create2collision_storage[fork_Wasp-blockchain_test_from_state_test-d1]",
+      "expected": "0x21e7066dad9b25ea8695701cf47d6d41f4233e7bff5479a5dc1e31debb4ac569",
+      "actual": "0x082ace7810a471ece1ea249201a92dda23b459340e10be4ded8e08629c3d689d",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_create2collision_storage.py::test_create2collision_storage[fork_Wasp-blockchain_test_from_state_test-d2]",
+      "expected": "0x6eaeb49601da3236a93176a1a3ee6960ac7fbcda159fddf69dd9193be95784b5",
+      "actual": "0x082ace7810a471ece1ea249201a92dda23b459340e10be4ded8e08629c3d689d",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_dynamic_account_overwrite_empty.py::test_dynamic_account_overwrite_empty[fork_Wasp-blockchain_test_from_state_test]",
+      "expected": "0xef757fc6b198cfac1f64689bdc615acf9990098c65079a26ea11e2ada4644c4e",
+      "actual": "0x2a004eae40630962de588c3063da9918fdc29f4769605ce3b18dd8471e0e1c24",
+      "reason": "invalid merkle root"
+    },
+    {
+      "name": "test_init_collision.py::test_init_collision[fork_Wasp-blockchain_test_from_state_test-d0]",
+      "expected": "0x5b1350418a07a017fda6fe54218642d072b7714f2b71394620e361667aa7c592",
+      "actual": "0x9fd9a5c724c89194388bae904328f326c8a6dfff4f479741e4b078e64665fcf2",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_init_collision.py::test_init_collision[fork_Wasp-blockchain_test_from_state_test-d1]",
+      "expected": "0x26f13a05e82db555650856cfc4f0ade4a0a1dea73dbe7994a8c0d0903daaada6",
+      "actual": "0x9fd9a5c724c89194388bae904328f326c8a6dfff4f479741e4b078e64665fcf2",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_init_collision.py::test_init_collision[fork_Wasp-blockchain_test_from_state_test-d2]",
+      "expected": "0x5601d227d36e68b43c26a19bb31d3c77ce1c86a86045a3f4dcf1b7aae49372b6",
+      "actual": "0x9fd9a5c724c89194388bae904328f326c8a6dfff4f479741e4b078e64665fcf2",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_init_collision.py::test_init_collision[fork_Wasp-blockchain_test_from_state_test-d3]",
+      "expected": "0x3b4fde059aba4cadde8243a3b2140e74bcd5529fd085ac7ac4649421c189153e",
+      "actual": "0x9fd9a5c724c89194388bae904328f326c8a6dfff4f479741e4b078e64665fcf2",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init_create2.py::test_revert_in_create_in_init_create2[fork_Wasp-blockchain_test_from_state_test]",
+      "expected": "0x74982be81ecd25e8ee33f7c991211f0f179d93acbd2f71ac53b0d0a2382f4d76",
+      "actual": "0x7fe4dd16a932387d3393b004ca36a2dd567111a52a900c027d002b2464c1dfc4",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init.py::test_revert_in_create_in_init_opcode[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test]",
+      "expected": "0xc6bbe91ecb7ba2a7338db5cd13bc73220b981b295a1823f363abda905420570e",
+      "actual": "0xc178e85c1ff8ee23f571a6221d4335a23a662610b5837386ac0d1ca9ca2e6b87",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init.py::test_revert_in_create_in_init_opcode[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test]",
+      "expected": "0x360fcb17de3f16eb2da6cbffcd7d222e49905f6a5ed1750c30804e35ba43489a",
+      "actual": "0x4f7c71b81359b2fb63539b6e8ffe069c2f340edd11706abf529176f687dc4f40",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init.py::test_revert_in_create_in_init_tx[fork_Wasp-create_opcode_CREATE-blockchain_test_from_state_test]",
+      "expected": "0xaef63d10aa02baac91b6321130d6dae6ac6ae1e77296027a4a2c441f50ed2efd",
+      "actual": "0x8ed862e6fbc73f6c8c9c2509957dfa37afea2a634cc6c655afbc29d72222e364",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init.py::test_revert_in_create_in_init_tx[fork_Wasp-create_opcode_CREATE2-blockchain_test_from_state_test]",
+      "expected": "0x3d674f729605575dc67eb5bb598cd22418418bd7c7e49da3e3967c2311f270e3",
+      "actual": "0x8ed862e6fbc73f6c8c9c2509957dfa37afea2a634cc6c655afbc29d72222e364",
+      "reason": "invalid gas used"
+    },
+    {
+      "name": "test_revert_in_create_in_init.py::test_revert_in_create_in_init[fork_Wasp-blockchain_test_from_state_test]",
+      "expected": "0x7b8e87b30d437a593bbf492354bd2793278a1263fc54f87b27d2ea495c275388",
+      "actual": "0xa4f9090bf0eaf47ce96faabf863e62f3e5b2b72e5885df5000105a887102f90d",
+      "reason": "invalid gas used"
+    }
+  ]
+}

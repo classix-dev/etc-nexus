@@ -167,17 +167,17 @@
     "retc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649808,
-        "narHash": "sha256-6hVwx33ej9s/idVBQgtASP8bFw/R/o6N0Rt1zOOZOTY=",
+        "lastModified": 1798007722,
+        "narHash": "sha256-NP+D2yla682U6NQuFdCLSj3vAFjCareYhi7yZL6HsEw=",
         "owner": "reth-etc",
         "repo": "retc",
-        "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
+        "rev": "cee060d354d19ab1cf11384bbd2da5a9573a5753",
         "type": "github"
       },
       "original": {
         "owner": "reth-etc",
         "repo": "retc",
-        "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
+        "rev": "cee060d354d19ab1cf11384bbd2da5a9573a5753",
         "type": "github"
       }
     },

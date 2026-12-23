@@ -9,7 +9,7 @@
     hive.flake = false;
     retc.url = "github:reth-etc/retc/43084355d5ebc02b66c094d78e98632bd7cd97c9";
     retc.flake = false;
-    retc-wasp.url = "github:reth-etc/retc/00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5";
+    retc-wasp.url = "github:reth-etc/retc/cee060d354d19ab1cf11384bbd2da5a9573a5753";
     retc-wasp.flake = false;
     core-geth-wasp.url = "github:etclabscore/core-geth/c15da84cdf026b32667854ad29c2bebf654b9b91";
     core-geth-wasp.flake = false;

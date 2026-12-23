@@ -1,24 +1,23 @@
 { pkgs, inputs }:
 let
-  # Pin Git dependencies from the two Retc Cargo.lock files. The upstream
-  # recipe otherwise calls builtins.fetchGit during evaluation.
-  retc = src: pkgs.callPackage (inputs.etc-nix + "/pkgs/retc.nix") {
+  # Pin the Git dependencies of each Retc Cargo.lock. The upstream recipe
+  # otherwise calls builtins.fetchGit during evaluation.
+  retc = { src, rustPlatform ? pkgs.rustPlatform, outputHashes }: pkgs.callPackage (inputs.etc-nix + "/pkgs/retc.nix") {
     inherit (src) rev;
     version = "unstable-${src.shortRev}";
     srcOverride = src;
-    rustPlatform = pkgs.rustPlatform // {
-      buildRustPackage = args: pkgs.rustPlatform.buildRustPackage (args // {
+    rustPlatform = rustPlatform // {
+      buildRustPackage = args: rustPlatform.buildRustPackage (args // {
         cargoLock = {
           inherit (args.cargoLock) lockFile;
-          outputHashes = {
-            "ef-tests-2.11.0" = "sha256-HA041qzWEN+KfsAyc2vcpcuV5aVWBKoCqMfg9FjtKGk=";
-            "reth-codecs-0.8.2" = "sha256-xUGM6YD5A8aWrTD0+hATmL4aeMJ4nQGuS/FLbucTV2U=";
-            "evm2-0.1.0" = "sha256-T848lt3vrDVWq8JoMtv2JMkIyryB18+0r0cEC2KSDAQ=";
-          };
+          inherit outputHashes;
         };
       });
     };
   };
+  # Retc on Reth 2.12 asks for Rust 1.100, newer than the pinned nixpkgs has.
+  # The toolchain comes from the rust-overlay that etc-nix pins.
+  rust = (pkgs.extend inputs.etc-nix.inputs.rust-overlay.overlays.default).rust-bin.stable."1.100.1".minimal;
 
   # Compile the node and native test binary together. Never run either here.
   goClient = name: src: vendorHash: pkgs.buildGoModule {
@@ -68,12 +67,15 @@ let
     "sha256-o9MFyNYrd5Pms4IaCpRnQXipCP14mrhpJDinmdemZUY=";
   getcWasp = goClient "getc" inputs.getc-wasp
     "sha256-CovK1Nosr7GwW7EaWoPcipdSz9tOZy4d8eO+Cku5ikU=";
-  retcWasp = (retc inputs.retc-wasp).overrideAttrs (old: {
+  retcWasp = (retc {
+    src = inputs.retc-wasp;
+    rustPlatform = pkgs.makeRustPlatform { cargo = rust; rustc = rust; };
+    outputHashes."ef-tests-2.12.1" = "sha256-E2vMZLLhAvaX0955AIljNl5hrPt1ixwhxlVa1nxp8ac=";
+  }).overrideAttrs (old: {
     buildInputs = (old.buildInputs or []) ++ [ pkgs.zstd ];
     # The pinned crates supply AWS-LC and the prefixed jemalloc used by RetC.
     dontCargoUseSystemLibs = true;
     ZSTD_SYS_USE_PKG_CONFIG = "1";
-    patches = (old.patches or []) ++ [ ./retc-eces.patch ];
     postPatch = ''
       mkdir -p crates/eces-tests/src/bin
       cp ${./retc-eces.rs} crates/eces-tests/src/bin/nexus-eces.rs
@@ -129,7 +131,14 @@ in {
     version = "2.3.0.2";
     hash = "sha256-cX8XcxXyZ9KvlwvQ13xOLPz1bKCvsOkQ85xm56F6ENs=";
   };
-  retc = retc inputs.retc;
+  retc = retc {
+    src = inputs.retc;
+    outputHashes = {
+      "ef-tests-2.11.0" = "sha256-HA041qzWEN+KfsAyc2vcpcuV5aVWBKoCqMfg9FjtKGk=";
+      "reth-codecs-0.8.2" = "sha256-xUGM6YD5A8aWrTD0+hATmL4aeMJ4nQGuS/FLbucTV2U=";
+      "evm2-0.1.0" = "sha256-T848lt3vrDVWq8JoMtv2JMkIyryB18+0r0cEC2KSDAQ=";
+    };
+  };
 
   netc-eces = import ./netc-eces.nix { inherit pkgs; src = inputs.netc-wasp; };
   netc-wasp = import ./netc-wasp.nix { inherit pkgs; src = inputs.netc-wasp; };
@@ -434,7 +443,6 @@ in {
   retc-wasp = retcWasp;
   retc-historical = import ./retc-historical.nix retcWasp;
   retc-strict = import ./retc-strict.nix retcWasp;
-  retc-reasons = import ./retc-reasons.nix retcWasp;
   retc-partner = import ./retc-partner.nix retcWasp;
   retc-pair = import ./retc-pair.nix retcWasp;
   retc-legacy = retcWasp.overrideAttrs (old: {

@@ -21,7 +21,7 @@ ref = json.loads((here / 'retc-reference.json').read_text())
 stamp = ref['attempts'][0]['id'][:-2]
 folder = infra / 'results/builds/retc' / stamp
 build = json.loads((folder / 'build.json').read_text())
-if (build != dict(ref,boot=boot) or ref['revision']!='00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5'
+if (build != dict(ref,boot=boot) or ref['revision']!='cee060d354d19ab1cf11384bbd2da5a9573a5753'
     or ref['client']!='retc' or ref['status']!='reproduced' or len(ref['attempts'])!=2
     or [a['id'] for a in ref['attempts']]!=[stamp+'-1',stamp+'-2']
     or folder!=sorted(folder.parent.glob('*/build.json'))[-1].parent):

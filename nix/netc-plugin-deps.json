@@ -1,0 +1,12 @@
+[
+  {
+    "pname": "Nethermind.ReferenceAssemblies",
+    "version": "2.3.0",
+    "hash": "sha256-FzdFPwtaxdvZr55XrjeLNNjAyd+a+35U95++VV0Nm6Y="
+  },
+  {
+    "pname": "System.IO.Hashing",
+    "version": "10.0.13",
+    "hash": "sha256-UudWV2IQhjERtHAWD7oUcu4q2b1pOPzAOcsH7xdYszQ="
+  }
+]

@@ -3,7 +3,7 @@
 let
   sdk = builtins.storePath "/nix/store/03bclcwk9298rlp9cb4ignnqkbzg3glr-dotnet-sdk-11.0.100";
   shell = builtins.storePath "/nix/store/1cyiaq51190ixf0i9zs3rk4wqrfcxsvl-bash-5.3p20";
-  runner = builtins.storePath "/nix/store/f9nqqhjx0bp6yh2y7f9ap8k6zk7x76qs-netc-eces-2.4.0-preview";
+  runner = builtins.storePath "/nix/store/10vj1schrrgcpr6gyacfy5mnihmkr7al-netc-eces-2.3.0";
 in derivation {
   name = "netc-hive.dll";
   system = "x86_64-linux";

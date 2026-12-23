@@ -27,6 +27,7 @@ using Nethermind.EthereumClassic;
 using Nethermind.EthereumClassic.Config;
 using Nethermind.EthereumClassic.Eces.Test;
 using Nethermind.Logging;
+using Nethermind.Merge.Plugin;
 using Nethermind.Network.Config;
 using Nethermind.Network.Rlpx;
 using Nethermind.Serialization.FluentRlp;
@@ -37,7 +38,7 @@ using Nethermind.Stats.Model;
 using Nethermind.Synchronization.Peers;
 using Nethermind.TxPool;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+2d17f40b35a54049139dd49d277a1f65b7eaa641")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+8b187c8ce01590ea60cfae0aa6cc0665bb70c74e")]
 [assembly: System.Reflection.AssemblyProduct("Nexus NetC loopback")]
 
 sealed class FixtureSeal(EthashSealValidator inner) : ISealValidator
@@ -58,9 +59,11 @@ static class Peers
         var chain=EtcNetworks.ForNetwork(input["network"]!.ToString());
         var loaded=new GethGenesisLoader(new EthereumJsonSerializer()).Load(new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(input["genesis"])));
         chain.Genesis=loaded.Genesis!;
-        chain.Genesis.Header.HasBaseFeePerGas=input["network"]!.ToString()=="Wasp";
+        // The plugin's header type keeps the zero base fee in the encoding.
+        if(input["network"]!.ToString()=="Wasp")
+            chain.Genesis=chain.Genesis.WithReplacedHeader(EtcBlockHeader.From(chain.Genesis.Header));
         chain.Allocations=loaded.Allocations;
-        var plugin=new EthereumClassicPlugin(chain,new EtcMiningConfig(),new EtcMessConfig(),new EtcValidationConfig()).Module!;
+        var plugin=new EthereumClassicPlugin(chain,new InitConfig(),new EtcMiningConfig(),new EtcMessConfig(),new EtcValidationConfig(),new MergeConfig()).Module!;
         return new ContainerBuilder().AddModule(new PseudoNethermindModule(chain,config,NullLogManager.Instance))
             .AddModule(new TestEnvironmentModule(key,null){InMemoryNetwork=false})
             .AddModule(plugin)

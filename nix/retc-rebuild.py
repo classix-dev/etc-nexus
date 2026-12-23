@@ -74,7 +74,7 @@ def main(boot):
                 lockSha256=sha(ROOT/'flake.lock'), derivation=drv, output=env['out'],
                 toolchain=next(p for p in env['nativeBuildInputs'].split() if '-rustc-wrapper-' in p), status='building', attempts=[])
 
-    data.update(patch=sha(ROOT/'nix/retc-eces.patch'),adapter=sha(ROOT/'nix/retc-eces.rs'))
+    data.update(adapter=sha(ROOT/'nix/retc-eces.rs'))
 
     def save():
         temp = dest / 'build.tmp'

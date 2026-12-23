@@ -44,11 +44,16 @@ export function nixBuild(raw:any, id:string):Build {
     input:raw.inputSha256,lock:raw.lockSha256,status,started:raw.started,attempts,tests:[]}
 }
 
+// Earlier pins stay valid for the evidence recorded against them.
+const plugins=['b5555aa6bc7168ecbc352a22ee668a0e7b2e3115','8e1d27477d2b45f1701e9486802bf8df1559d57e']
+const getcVersion=(revision:string)=>revision==='2619a5e4146129cc7a13e613eb5102b6c23715a2'?'1.17.11-etc':'1.17.12-etc'
+const netcVersion=(revision:string)=>revision==='2d17f40b35a54049139dd49d277a1f65b7eaa641'?'2.4.0-preview':'2.3.0'
+
 type Eces={id:string,plugin:string,input:string,attempts:Hashes[],status:string}
 export function ecesBuild(raw:any,id:string,b:Build):Eces{
  if(b.client!=='netc'||b.kind!=='Wasp Nix'||raw.client!==b.client||raw.component!=='eces'||raw.schema!==1||
     raw.revision!==b.revision||raw.lockSha256!==b.lock||!timeId.test(id)||!hash(raw.inputSha256)||
-    raw.pluginRevision!=='b5555aa6bc7168ecbc352a22ee668a0e7b2e3115'||!Array.isArray(raw.attempts)||raw.attempts.length>2||
+    !plugins.includes(raw.pluginRevision)||!Array.isArray(raw.attempts)||raw.attempts.length>2||
     !['building','failed','mismatch','reproduced'].includes(raw.status))throw Error('Invalid ECES identity')
  const attempts=raw.attempts.map(({id:key,hashes:h},i:number)=>{
    if(key!==id+'-'+(i+1)||!hash(h.fixtures)||!hash(h.launcher)||!hash(h.nar))throw Error('Invalid ECES hashes')
@@ -80,7 +85,7 @@ export function attachOCI(builds:Build[],raw:any,id:string){
        raw.runnerHashes.nar!==a.nar||raw.runnerHashes.launcher!==a.launcher)throw Error('Wrong packaged ECES runner')
   }
   b.oci=digests(raw)
-  b.checked=p.exit===0&&(b.client==='retc'?p.output.toLowerCase().includes('retc')&&p.output.includes(b.revision):b.client==='netc'?p.output.includes('2.4.0-preview')&&p.output.includes(b.revision.slice(0,7)):b.client==='fukuii'?String(p.output+p.stderr).includes('Usage: fukuii'):b.client==='core-geth'?p.output==='core-geth version 1.12.24-unstable':p.output==='getc version 1.17.11-etc')
+  b.checked=p.exit===0&&(b.client==='retc'?p.output.toLowerCase().includes('retc')&&p.output.includes(b.revision):b.client==='netc'?p.output.includes(netcVersion(b.revision))&&p.output.includes(b.revision.slice(0,7)):b.client==='fukuii'?String(p.output+p.stderr).includes('Usage: fukuii'):b.client==='core-geth'?p.output==='core-geth version 1.12.24-unstable':p.output==='getc version '+getcVersion(b.revision))
 }
 
 export function attachSmoke(builds:Build[], raw:any) {

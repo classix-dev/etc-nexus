@@ -15,13 +15,14 @@ using Nethermind.Consensus.Processing;
 using Nethermind.Consensus.Validators;
 using Nethermind.Core;
 using Nethermind.Core.Exceptions;
+using Nethermind.EthereumClassic;
 using Nethermind.EthereumClassic.Eces.Test;
 using Nethermind.Serialization.FluentRlp;
 using Nethermind.Serialization.Json;
 using Nethermind.Serialization.Rlp;
 using Nethermind.Specs.ChainSpecStyle;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+2d17f40b35a54049139dd49d277a1f65b7eaa641")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+8b187c8ce01590ea60cfae0aa6cc0665bb70c74e")]
 [assembly: System.Reflection.AssemblyProduct("Nexus NetC Hive adapter")]
 // Local controller for consensus-wasp. The simulator retains the expected hashes.
 static class NetcHive
@@ -59,7 +60,8 @@ static class NetcHive
         raw["config"]=new JsonObject { ["chainId"]=61 };
         var input=new GethGenesisLoader(new EthereumJsonSerializer()).Load(new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(raw)));
         chain.Genesis=input.Genesis!;
-        chain.Genesis.Header.HasBaseFeePerGas=height=="0";
+        // The plugin's header type keeps the zero base fee in the encoding.
+        if(height=="0") chain.Genesis=chain.Genesis.WithReplacedHeader(EtcBlockHeader.From(chain.Genesis.Header));
         chain.Allocations=input.Allocations;
         await using var node=EtcNode.Build(chain);
         var processing=node.Resolve<IMainProcessingContext>();

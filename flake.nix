@@ -9,15 +9,16 @@
     hive.flake = false;
     retc.url = "github:reth-etc/retc/43084355d5ebc02b66c094d78e98632bd7cd97c9";
     retc.flake = false;
-    retc-wasp.url = "github:diega/retc/00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5";
+    retc-wasp.url = "github:reth-etc/retc/cee060d354d19ab1cf11384bbd2da5a9573a5753";
     retc-wasp.flake = false;
-    core-geth-wasp.url = "github:diega/core-geth/c15da84cdf026b32667854ad29c2bebf654b9b91";
+    core-geth-wasp.url = "github:etclabscore/core-geth/43f96a44d05472967feddfdf684cb16093ddbcf3";
     core-geth-wasp.flake = false;
-    getc-wasp.url = "github:go-ethereum-classic/go-ethereum-classic/2619a5e4146129cc7a13e613eb5102b6c23715a2";
+    getc-wasp.url = "github:go-ethereum-classic/go-ethereum-classic/729bb05dd5782e45156605244e4766fb07d0ae0c";
     getc-wasp.flake = false;
     fukuii-wasp.url = "github:chippr-robotics/fukuii/88fc5483737d23ad61dca233cb3b272102f6568d";
     fukuii-wasp.flake = false;
-    netc-wasp.url = "github:diega/nethermind/2d17f40b35a54049139dd49d277a1f65b7eaa641";
+    # NetC is the Nethermind 2.3.0 release source, unpatched, plus the ETC plugin (nix/netc-plugin.nix).
+    netc-wasp.url = "github:NethermindEth/nethermind/8b187c8ce01590ea60cfae0aa6cc0665bb70c74e";
     netc-wasp.flake = false;
   };
 

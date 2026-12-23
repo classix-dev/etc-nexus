@@ -41,7 +41,7 @@ in packages.nix. Import the resulting vendor directory with
 | Retc | `retc` 4308435 | `retc-wasp` builds the node only |
 | Getc | `getc` 1.17.11-etc.2 | `getc-wasp` includes bin/getc and bin/fixtures |
 | Betc | `betc` 26.6.1-etc | No candidate |
-| Netc | `netc` 2.3.0.2 | `netc-wasp` and the separate `netc-eces` plugin test runner |
+| Netc | `netc` 2.3.0.2 | `netc-wasp` is the Nethermind 2.3.0 release source with the ETC plugin, `netc-eces` its test runner |
 
 The `wasp-fixtures` output pins the Classix tests-wasp@v0.1.0 archive.
 The [`nexus-kurtosis` package](../kurtosis/README.md) tests the
@@ -73,6 +73,14 @@ Refresh release hashes, vendor hashes and Cargo hashes alongside the
 corresponding revisions. Reapply the Hive patch to the new source and
 check both modules. Repeat the checks above and preserve old run manifests.
 Keep changes local and leave all publications and remote writes disabled.
+
+The Wasp clients follow each repository's `forks/wasp`. NetC has two pins:
+Nethermind in `flake.nix`, unpatched, and the plugin in `netc-plugin.nix`.
+
+The `*-reference.json` files, and the derivations, input digests and lock
+digest in the staging and rebuild scripts, still describe the builds of
+2026-12-19. They change only with a reviewed lab run, and until then those
+scripts refuse the current pins.
 
 ## Private runner settings
 

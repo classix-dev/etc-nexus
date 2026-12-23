@@ -52,5 +52,5 @@ temporary.write_text(json.dumps(record, sort_keys=True, indent=2) + '\n')
 temporary.replace(folder / 'oci.json')
 print(folder / 'oci.json')
 print(record['manifest'], record['probe'])
-if record['probe']['exit'] or '2.4.0-preview' not in record['probe']['output'] or ref['revision'][:7] not in record['probe']['output']:
+if record['probe']['exit'] or '2.3.0' not in record['probe']['output'] or ref['revision'][:7] not in record['probe']['output']:
     raise SystemExit('Unexpected NetC CLI probe')

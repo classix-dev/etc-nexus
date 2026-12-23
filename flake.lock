@@ -3,17 +3,17 @@
     "core-geth-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797646611,
-        "narHash": "sha256-4/FGn11+Zg3lBE/c5sVXbrZlu6tLmub1qdlzy9VS8EI=",
+        "lastModified": 1798035797,
+        "narHash": "sha256-6ScuugjvzyvJDQzxHAp3ORMQ2HQADPp3FidcXuG+2r4=",
         "owner": "etclabscore",
         "repo": "core-geth",
-        "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
+        "rev": "43f96a44d05472967feddfdf684cb16093ddbcf3",
         "type": "github"
       },
       "original": {
         "owner": "etclabscore",
         "repo": "core-geth",
-        "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
+        "rev": "43f96a44d05472967feddfdf684cb16093ddbcf3",
         "type": "github"
       }
     },
@@ -83,17 +83,17 @@
     "getc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649529,
-        "narHash": "sha256-jrE+6JwdTxL7f+OcP3p+CXARai32iE7mjfFux4G0FhU=",
+        "lastModified": 1798046629,
+        "narHash": "sha256-Wlmf3lbWv+D+ohIPO46oQlGul3V3fmzrvXsElZWl00M=",
         "owner": "go-ethereum-classic",
         "repo": "go-ethereum-classic",
-        "rev": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+        "rev": "729bb05dd5782e45156605244e4766fb07d0ae0c",
         "type": "github"
       },
       "original": {
         "owner": "go-ethereum-classic",
         "repo": "go-ethereum-classic",
-        "rev": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+        "rev": "729bb05dd5782e45156605244e4766fb07d0ae0c",
         "type": "github"
       }
     },

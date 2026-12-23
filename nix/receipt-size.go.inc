@@ -14,7 +14,11 @@ import (
 var measuredChain *core.BlockChain
 
 func TestReceiptSize(t *testing.T) {
-	stack, err := runGeth("./testdata")
+	jwtPath, _, err := makeJWTSecret(t)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := runGeth("./testdata", jwtPath, eth.ETH68)
 	if err != nil {
 		t.Fatal(err)
 	}

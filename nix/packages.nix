@@ -66,7 +66,7 @@ let
   coreWasp = goClient "core-geth" inputs.core-geth-wasp
     "sha256-o9MFyNYrd5Pms4IaCpRnQXipCP14mrhpJDinmdemZUY=";
   getcWasp = goClient "getc" inputs.getc-wasp
-    "sha256-CovK1Nosr7GwW7EaWoPcipdSz9tOZy4d8eO+Cku5ikU=";
+    "sha256-u6ma4nkvfkzFIKwQDDNJ5nwVJRe6xW/WzoDDvsHhetg=";
   retcWasp = (retc {
     src = inputs.retc-wasp;
     rustPlatform = pkgs.makeRustPlatform { cargo = rust; rustc = rust; };
@@ -313,28 +313,6 @@ in {
       go test -c -buildvcs=false -o "$TMPDIR/legacy" ./tests
     '';
     installPhase = "install -Dm755 $TMPDIR/legacy $out/bin/legacy";
-  });
-  getc-pivot = getcWasp.overrideAttrs (_: {
-    adapterSource = builtins.readFile ./getc-pivot.go;
-    buildPhase = ''
-      dir=eth/downloader
-      printf '%s' "$adapterSource" > "$dir/nexus_pivot_test.go"
-      substituteInPlace "$dir/downloader_test.go" --replace-fail \
-        'core.NewBlockChain(db, gspec, engine, nil)' \
-        'core.NewBlockChain(db, gspec, engine, core.DefaultConfig().WithStateScheme(rawdb.PathScheme))'
-      substituteInPlace "$dir/downloader.go" --replace-fail 'type Downloader struct {' 'type Downloader struct {
-        nexusDelayed bool'
-      substituteInPlace "$dir/downloader_pow.go" --replace-fail \
-        'if d.blockchain.TrieDB().Scheme() == rawdb.PathScheme {' \
-        'if !d.nexusDelayed && d.blockchain.TrieDB().Scheme() == rawdb.PathScheme {' \
-        --replace-fail 'rawdb.WriteLastPivotNumber(d.stateDB, pivotNumber)' \
-        'if d.nexusDelayed && d.blockchain.TrieDB().Scheme() == rawdb.PathScheme {
-          if err := d.blockchain.TrieDB().Disable(); err != nil { return err }
-        }
-        rawdb.WriteLastPivotNumber(d.stateDB, pivotNumber)'
-      go test -c -buildvcs=false -o "$TMPDIR/pivot" ./eth/downloader
-    '';
-    installPhase = "install -Dm755 $TMPDIR/pivot $out/bin/pivot";
   });
   getc-frame = getcWasp.overrideAttrs (_: {
     frame = builtins.readFile ./getc-frame.go.inc;

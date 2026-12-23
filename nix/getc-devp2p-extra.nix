@@ -2,10 +2,8 @@
 base: (import ./getc-devp2p.nix base).overrideAttrs (old: {
   buildPhase = ''
     dir=cmd/devp2p/internal/ethtest
-    # The test reader uses the SNAP/1 length even after negotiating SNAP/2.
-    substituteInPlace "$dir/conn.go" --replace-fail 'if getProto(code) != snapProto {' 'if !(c.negotiatedSnapProtoVersion == 2 && code >= baseProtoLen+ethProtoLen+snapProtoLen && code < baseProtoLen+ethProtoLen+10) && getProto(code) != snapProto {'
     substituteInPlace "$dir/suite_test.go" \
-      --replace-fail 'suite.SnapTests()' 'suite.Snap2Tests()' \
+      --replace-fail 'testSnapSuite(t, ethproto.ETH68, false)' 'testSnapSuite(t, ethproto.ETH68, true)' \
       --replace-fail 'for _, test := range suite.EthTests() {' 'for _, test := range suite.EthTests() {
         if test.Name != "Transaction" && test.Name != "NewPooledTxs" && test.Name != "LargeTxRequest" { continue }' \
       --replace-fail '_, err = backend.BlockChain().InsertChain(chain.blocks[1:])' '_, err = backend.BlockChain().InsertChain(chain.blocks[1:])

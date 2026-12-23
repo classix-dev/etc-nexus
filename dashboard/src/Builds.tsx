@@ -12,9 +12,9 @@ const utc=(t:number)=>new Date(t*1000).toISOString().slice(0,19).replace('T',' '
 const names={'core-geth':'Core-Geth',fukuii:'Fukuii',retc:'Retc',getc:'Getc',betc:'Betc',netc:'Netc'}
 // Baseline repositories and the forks used by the pinned Wasp inputs.
 const sources={
- 'core-geth':{repo:'etclabscore/core-geth',wasp:'diega/core-geth',family:'Go · Core-Geth'},
+ 'core-geth':{repo:'etclabscore/core-geth',wasp:'etclabscore/core-geth',family:'Go · Core-Geth'},
  fukuii:{repo:'chippr-robotics/fukuii',family:'Scala · Fukuii'},
- retc:{repo:'reth-etc/retc',wasp:'diega/retc',family:'Rust · Reth'},
+ retc:{repo:'reth-etc/retc',wasp:'reth-etc/retc',family:'Rust · Reth'},
  getc:{repo:'go-ethereum-classic/go-ethereum-classic',family:'Go · Geth'},
  betc:{repo:'besu-etc/besu-etc-plugin',family:'Java · Besu ETC plugin'},
  netc:{repo:'nethermindEtc/nethermind-etc-plugin',wasp:'diega/nethermind',family:'C# · Nethermind ETC plugin'}

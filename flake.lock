@@ -5,13 +5,13 @@
       "locked": {
         "lastModified": 1797646611,
         "narHash": "sha256-4/FGn11+Zg3lBE/c5sVXbrZlu6tLmub1qdlzy9VS8EI=",
-        "owner": "diega",
+        "owner": "etclabscore",
         "repo": "core-geth",
         "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "etclabscore",
         "repo": "core-geth",
         "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
         "type": "github"
@@ -169,13 +169,13 @@
       "locked": {
         "lastModified": 1797649808,
         "narHash": "sha256-6hVwx33ej9s/idVBQgtASP8bFw/R/o6N0Rt1zOOZOTY=",
-        "owner": "diega",
+        "owner": "reth-etc",
         "repo": "retc",
         "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "reth-etc",
         "repo": "retc",
         "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
         "type": "github"

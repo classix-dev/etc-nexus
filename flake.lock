@@ -117,17 +117,17 @@
     "netc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649909,
-        "narHash": "sha256-5WIDHb1QW49a2AhKK3rmnAHYHcNtIyFokqtzWF/Y0Zs=",
-        "owner": "diega",
+        "lastModified": 1796089761,
+        "narHash": "sha256-Lkl/0cKDckAe/tqgBcs6lI0CoaQ0pwan+RuKn8p6CjY=",
+        "owner": "NethermindEth",
         "repo": "nethermind",
-        "rev": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+        "rev": "8b187c8ce01590ea60cfae0aa6cc0665bb70c74e",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "NethermindEth",
         "repo": "nethermind",
-        "rev": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+        "rev": "8b187c8ce01590ea60cfae0aa6cc0665bb70c74e",
         "type": "github"
       }
     },

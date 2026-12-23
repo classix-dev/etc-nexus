@@ -17,7 +17,8 @@
     getc-wasp.flake = false;
     fukuii-wasp.url = "github:chippr-robotics/fukuii/88fc5483737d23ad61dca233cb3b272102f6568d";
     fukuii-wasp.flake = false;
-    netc-wasp.url = "github:diega/nethermind/2d17f40b35a54049139dd49d277a1f65b7eaa641";
+    # NetC is the Nethermind 2.3.0 release source, unpatched, plus the ETC plugin (nix/netc-plugin.nix).
+    netc-wasp.url = "github:NethermindEth/nethermind/8b187c8ce01590ea60cfae0aa6cc0665bb70c74e";
     netc-wasp.flake = false;
   };
 

@@ -132,9 +132,7 @@ in {
   retc = retc inputs.retc;
 
   netc-eces = import ./netc-eces.nix { inherit pkgs; src = inputs.netc-wasp; };
-  netc-wasp = pkgs.callPackage (inputs.netc-wasp + "/nix/package.nix") {
-    sourceRevision = inputs.netc-wasp.rev;
-  };
+  netc-wasp = import ./netc-wasp.nix { inherit pkgs; src = inputs.netc-wasp; };
   getc-genesis = genesisProbe getcWasp "GETC" "--fakepow";
   core-geth-genesis = genesisProbe coreWasp "CORE_GETH" "--fakepow.poisson";
   core-geth-wasp = coreWasp;

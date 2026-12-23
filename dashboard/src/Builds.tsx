@@ -17,7 +17,7 @@ const sources={
  retc:{repo:'reth-etc/retc',wasp:'reth-etc/retc',family:'Rust · Reth'},
  getc:{repo:'go-ethereum-classic/go-ethereum-classic',family:'Go · Geth'},
  betc:{repo:'besu-etc/besu-etc-plugin',family:'Java · Besu ETC plugin'},
- netc:{repo:'nethermindEtc/nethermind-etc-plugin',wasp:'diega/nethermind',family:'C# · Nethermind ETC plugin'}
+ netc:{repo:'nethermindEtc/nethermind-etc-plugin',wasp:'NethermindEth/nethermind',family:'C# · Nethermind ETC plugin'}
 }
 export function ClientLabel({id,name=names[id]}){
  return <span className="clientLabel">{name}<small>{sources[id].repo}</small></span>
@@ -39,7 +39,7 @@ function Evidence({b}:{b:Build}){
    {nix&&<p>{matched?'Two isolated builds produced identical binaries and output trees.':
     (b.attempts?.length??0)+' of 2 clean builds recorded · '+b.status}</p>}
    {nix&&b.client==='retc'&&<p>The Nix overlay adds WASP fork scheduling to RetC’s ECES fixture runner. The node uses the pinned client’s consensus rules.</p>}
-   {nix&&b.client==='netc'&&!b.oci&&<p>These hashes cover the Nethermind base. The Wasp plugin and ECES runner require separate verification.</p>}
+   {nix&&b.client==='netc'&&!b.oci&&<p>{b.revision==='2d17f40b35a54049139dd49d277a1f65b7eaa641'?'These hashes cover the Nethermind base. The Wasp plugin and ECES runner require separate verification.':'These hashes cover Nethermind with the ETC plugin. The ECES runner requires separate verification.'}</p>}
    {b.kind!=='Baseline'&&<Digest label="Source revision" value={b.revision}/>}
    {(nix||b.image)&&<h4>SHA-256 fingerprints</h4>}
    {b.attempts?.map((a,i)=>i===1&&matched?null:

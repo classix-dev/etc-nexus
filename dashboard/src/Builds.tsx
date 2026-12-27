@@ -12,12 +12,12 @@ const utc=(t:number)=>new Date(t*1000).toISOString().slice(0,19).replace('T',' '
 const names={'core-geth':'Core-Geth',fukuii:'Fukuii',retc:'Retc',getc:'Getc',betc:'Betc',netc:'Netc'}
 // Baseline repositories and the forks used by the pinned Wasp inputs.
 const sources={
- 'core-geth':{repo:'etclabscore/core-geth',wasp:'diega/core-geth',family:'Go · Core-Geth'},
+ 'core-geth':{repo:'etclabscore/core-geth',wasp:'etclabscore/core-geth',family:'Go · Core-Geth'},
  fukuii:{repo:'chippr-robotics/fukuii',family:'Scala · Fukuii'},
- retc:{repo:'reth-etc/retc',wasp:'diega/retc',family:'Rust · Reth'},
+ retc:{repo:'reth-etc/retc',wasp:'reth-etc/retc',family:'Rust · Reth'},
  getc:{repo:'go-ethereum-classic/go-ethereum-classic',family:'Go · Geth'},
  betc:{repo:'besu-etc/besu-etc-plugin',family:'Java · Besu ETC plugin'},
- netc:{repo:'nethermindEtc/nethermind-etc-plugin',wasp:'diega/nethermind',family:'C# · Nethermind ETC plugin'}
+ netc:{repo:'nethermindEtc/nethermind-etc-plugin',wasp:'NethermindEth/nethermind',family:'C# · Nethermind ETC plugin'}
 }
 export function ClientLabel({id,name=names[id]}){
  return <span className="clientLabel">{name}<small>{sources[id].repo}</small></span>
@@ -38,8 +38,8 @@ function Evidence({b}:{b:Build}){
    <h3><Fingerprint size={18}/>Build evidence</h3>
    {nix&&<p>{matched?'Two isolated builds produced identical binaries and output trees.':
     (b.attempts?.length??0)+' of 2 clean builds recorded · '+b.status}</p>}
-   {nix&&b.client==='retc'&&<p>The Nix overlay adds WASP fork scheduling to RetC’s ECES fixture runner. The node uses the pinned client’s consensus rules.</p>}
-   {nix&&b.client==='netc'&&!b.oci&&<p>These hashes cover the Nethermind base. The Wasp plugin and ECES runner require separate verification.</p>}
+   {nix&&b.client==='retc'&&b.revision==='00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5'&&<p>The Nix overlay adds WASP fork scheduling to RetC’s ECES fixture runner. The node uses the pinned client’s consensus rules.</p>}
+   {nix&&b.client==='netc'&&!b.oci&&<p>{b.revision==='2d17f40b35a54049139dd49d277a1f65b7eaa641'?'These hashes cover the Nethermind base. The Wasp plugin and ECES runner require separate verification.':'These hashes cover Nethermind with the ETC plugin. The ECES runner requires separate verification.'}</p>}
    {b.kind!=='Baseline'&&<Digest label="Source revision" value={b.revision}/>}
    {(nix||b.image)&&<h4>SHA-256 fingerprints</h4>}
    {b.attempts?.map((a,i)=>i===1&&matched?null:

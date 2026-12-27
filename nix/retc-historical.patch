@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 2f782ad..c843b5d 100644
+index ee42c31..563fcb4 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2886,12 +2886,16 @@ dependencies = [
+@@ -2888,12 +2888,16 @@ dependencies = [
   "etc-consensus",
   "etc-evm",
   "evm2",
@@ -18,24 +18,24 @@ index 2f782ad..c843b5d 100644
 + "reth-evm-ethereum",
   "reth-primitives-traits",
   "reth-provider",
-  "reth-tasks",
+  "reth-storage-overlay",
 diff --git a/Cargo.toml b/Cargo.toml
-index 0e89362..be5093e 100644
+index 4e2e498..8222332 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -249,6 +249,7 @@ ef-tests = { git = "https://github.com/paradigmxyz/reth", tag = "v2.11.0" }
+@@ -247,6 +247,7 @@ jsonrpsee = { git = "https://github.com/paradigmxyz/reth", tag = "v2.12.1", feat
  
- # evm2 (same revision and patch as Reth, see `[patch]` below).
- evm2 = { git = "https://github.com/alloy-rs/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475", default-features = false }
-+evm2-macros = { git = "https://github.com/DaniPopes/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475" }
+ # evm2 (same version as Reth).
+ evm2 = { version = "1.0.0", default-features = false }
++evm2-macros = "1.0.0"
  
  # alloy (same versions as Reth).
  alloy-chains = { version = "0.2.33", default-features = false }
 diff --git a/crates/eces-tests/Cargo.toml b/crates/eces-tests/Cargo.toml
-index 6cfa429..6f2d8bd 100644
+index 7281145..fa1ecab 100644
 --- a/crates/eces-tests/Cargo.toml
 +++ b/crates/eces-tests/Cargo.toml
-@@ -15,6 +15,14 @@ workspace = true
+@@ -14,6 +14,14 @@ workspace = true
  # Everything is behind `eces-tests`, and so are the test-utils features of Reth's and Retc's
  # crates that it needs: without it this crate has no dependencies and nothing of it reaches another build.
  [features]
@@ -63,8 +63,8 @@ index 6cfa429..6f2d8bd 100644
 +reth-evm-ethereum = { workspace = true, optional = true }
  reth-primitives-traits = { workspace = true, optional = true }
  reth-provider = { workspace = true, optional = true, features = ["test-utils"] }
- reth-tasks = { workspace = true, optional = true }
-@@ -72,6 +83,7 @@ alloy-rlp = { workspace = true, optional = true }
+ reth-storage-overlay = { workspace = true, optional = true }
+@@ -73,6 +84,7 @@ alloy-rlp = { workspace = true, optional = true }
  
  # evm2, the EVM under Reth
  evm2 = { workspace = true, optional = true, features = ["block"] }
@@ -86,7 +86,7 @@ index 6c20e75..a50f3bb 100644
  use ef_tests::{Case, Error, Suite};
  use known::KnownFailure;
 diff --git a/crates/eces-tests/src/shim/run_case.rs b/crates/eces-tests/src/shim/run_case.rs
-index 8e5120b..47d6aa3 100644
+index be79ced..047fd0a 100644
 --- a/crates/eces-tests/src/shim/run_case.rs
 +++ b/crates/eces-tests/src/shim/run_case.rs
 @@ -53,6 +53,9 @@ use std::{
@@ -117,7 +117,7 @@ index 8e5120b..47d6aa3 100644
              let executed = execute(&provider, &consensus, &evm, &parent, &block)?;
              Ok((block, executed))
          });
-@@ -181,7 +184,7 @@ fn genesis_block(case: &BlockchainTest) -> Result<RecoveredBlock<Block>, String>
+@@ -186,7 +189,7 @@ fn genesis_block(case: &BlockchainTest) -> Result<RecoveredBlock<Block>, String>
  fn write_genesis(
      provider: &Provider,
      genesis: &RecoveredBlock<Block>,
@@ -126,7 +126,7 @@ index 8e5120b..47d6aa3 100644
  ) -> ProviderResult<(B256, TrieUpdates)> {
      provider.insert_block(genesis)?;
      // Committed now: block 1 reads the genesis hash from the static files when it executes.
-@@ -191,7 +194,7 @@ fn write_genesis(
+@@ -196,7 +199,7 @@ fn write_genesis(
          .static_file_provider()
          .latest_writer(StaticFileSegment::Receipts)
          .and_then(|mut writer| writer.increment_block(0))?;
@@ -135,7 +135,7 @@ index 8e5120b..47d6aa3 100644
      insert_genesis_state(provider, state.iter())?;
      insert_genesis_hashes(provider, state.iter())?;
      insert_genesis_history(provider, state.iter())?;
-@@ -327,7 +330,7 @@ fn no_proof_consensus(
+@@ -332,7 +335,7 @@ fn no_proof_consensus(
  /// `EtcConsensus` sees it, so the fixtures cannot reach that rule; its unit tests cover it.
  fn decode_block(
      rlp: &[u8],
@@ -146,7 +146,7 @@ index 8e5120b..47d6aa3 100644
      let mut buf = rlp;
 diff --git a/crates/eces-tests/src/shim/run_case/historical.rs b/crates/eces-tests/src/shim/run_case/historical.rs
 new file mode 100644
-index 0000000..dda24e1
+index 0000000..4e765ad
 --- /dev/null
 +++ b/crates/eces-tests/src/shim/run_case/historical.rs
 @@ -0,0 +1,605 @@
@@ -572,7 +572,7 @@ index 0000000..dda24e1
 +        let spec = fork_spec(test.network, None);
 +        let factory = create_test_provider_factory(spec.clone());
 +        let provider = factory.database_provider_rw().map_err(review)?;
-+        let sealed: SealedHeader = test.genesis_block_header.clone().into();
++        let sealed = SealedHeader::try_from(test.genesis_block_header.clone()).map_err(review)?;
 +        let header = SealedHeader::seal_slow(sealed.header().clone());
 +        let mut genesis = Block { header: header.header().clone(), body: Default::default() };
 +        if genesis.header.withdrawals_root.is_some() {

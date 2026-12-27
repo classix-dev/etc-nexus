@@ -79,7 +79,7 @@ def main(boot, eces=False):
                 toolchain=env['nativeBuildInputs'].split()[-1], status='building', attempts=[])
 
     if eces:
-        data.update(component='eces',pluginRevision='b5555aa6bc7168ecbc352a22ee668a0e7b2e3115',
+        data.update(component='eces',pluginRevision='8e1d27477d2b45f1701e9486802bf8df1559d57e',
                     testLock=sha(ROOT/'nix/netc-test-deps.json'))
     executable='Nethermind.EthereumClassic.Eces.Test' if eces else 'nethermind'
 

@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Ethereum.Test.Base;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+2d17f40b35a54049139dd49d277a1f65b7eaa641")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0+8b187c8ce01590ea60cfae0aa6cc0665bb70c74e")]
 [assembly: System.Reflection.AssemblyProduct("Nexus NetC legacy tests")]
 
 // Exercise the Ethereum fork registry shipped in the pinned ECES image.

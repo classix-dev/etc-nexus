@@ -3,17 +3,17 @@
     "core-geth-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797646611,
-        "narHash": "sha256-4/FGn11+Zg3lBE/c5sVXbrZlu6tLmub1qdlzy9VS8EI=",
-        "owner": "diega",
+        "lastModified": 1798035797,
+        "narHash": "sha256-6ScuugjvzyvJDQzxHAp3ORMQ2HQADPp3FidcXuG+2r4=",
+        "owner": "etclabscore",
         "repo": "core-geth",
-        "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
+        "rev": "43f96a44d05472967feddfdf684cb16093ddbcf3",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "etclabscore",
         "repo": "core-geth",
-        "rev": "c15da84cdf026b32667854ad29c2bebf654b9b91",
+        "rev": "43f96a44d05472967feddfdf684cb16093ddbcf3",
         "type": "github"
       }
     },
@@ -83,17 +83,17 @@
     "getc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649529,
-        "narHash": "sha256-jrE+6JwdTxL7f+OcP3p+CXARai32iE7mjfFux4G0FhU=",
+        "lastModified": 1798046629,
+        "narHash": "sha256-Wlmf3lbWv+D+ohIPO46oQlGul3V3fmzrvXsElZWl00M=",
         "owner": "go-ethereum-classic",
         "repo": "go-ethereum-classic",
-        "rev": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+        "rev": "729bb05dd5782e45156605244e4766fb07d0ae0c",
         "type": "github"
       },
       "original": {
         "owner": "go-ethereum-classic",
         "repo": "go-ethereum-classic",
-        "rev": "2619a5e4146129cc7a13e613eb5102b6c23715a2",
+        "rev": "729bb05dd5782e45156605244e4766fb07d0ae0c",
         "type": "github"
       }
     },
@@ -117,17 +117,17 @@
     "netc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649909,
-        "narHash": "sha256-5WIDHb1QW49a2AhKK3rmnAHYHcNtIyFokqtzWF/Y0Zs=",
-        "owner": "diega",
+        "lastModified": 1796089761,
+        "narHash": "sha256-Lkl/0cKDckAe/tqgBcs6lI0CoaQ0pwan+RuKn8p6CjY=",
+        "owner": "NethermindEth",
         "repo": "nethermind",
-        "rev": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+        "rev": "8b187c8ce01590ea60cfae0aa6cc0665bb70c74e",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "NethermindEth",
         "repo": "nethermind",
-        "rev": "2d17f40b35a54049139dd49d277a1f65b7eaa641",
+        "rev": "8b187c8ce01590ea60cfae0aa6cc0665bb70c74e",
         "type": "github"
       }
     },
@@ -167,17 +167,17 @@
     "retc-wasp": {
       "flake": false,
       "locked": {
-        "lastModified": 1797649808,
-        "narHash": "sha256-6hVwx33ej9s/idVBQgtASP8bFw/R/o6N0Rt1zOOZOTY=",
-        "owner": "diega",
+        "lastModified": 1798007722,
+        "narHash": "sha256-NP+D2yla682U6NQuFdCLSj3vAFjCareYhi7yZL6HsEw=",
+        "owner": "reth-etc",
         "repo": "retc",
-        "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
+        "rev": "cee060d354d19ab1cf11384bbd2da5a9573a5753",
         "type": "github"
       },
       "original": {
-        "owner": "diega",
+        "owner": "reth-etc",
         "repo": "retc",
-        "rev": "00edc104fcc88f2d4ab3f5e0ec5737f51ef330c5",
+        "rev": "cee060d354d19ab1cf11384bbd2da5a9573a5753",
         "type": "github"
       }
     },

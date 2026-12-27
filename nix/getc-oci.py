@@ -42,5 +42,5 @@ temporary.write_text(json.dumps(record, sort_keys=True, indent=2) + '\n')
 temporary.replace(folder / 'oci.json')
 print(folder / 'oci.json')
 print(record['manifest'], record['probe'])
-if record['probe']['exit'] or record['probe']['output'] != 'getc version 1.17.11-etc':
+if record['probe']['exit'] or record['probe']['output'] != 'getc version 1.17.12-etc':
     raise SystemExit('CLI probe did not match pinned Getc')

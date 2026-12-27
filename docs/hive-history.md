@@ -22,7 +22,7 @@ three ETC clients.
   terminal difficulty fix for pre-Merge tests.
 - `besu-etc` mapped Atlantis, Agharta, Phoenix, Thanos, Magneto, Mystique
   and Spiral.
-- `nethermind-etc` used the [diega/nethermind_etc](https://github.com/diega/nethermind_etc)
+- `nethermind-etc` used the [nethermindEtc/nethermind](https://github.com/nethermindEtc/nethermind)
   binary with the ETC plugin.
 
 The `consensus-etc` suite selected ETC-compatible forks from Frontier through

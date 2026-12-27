@@ -14,7 +14,9 @@ import (
 )
 
 func TestNexusRelay(t *testing.T) {
-	node, err := runGeth("./testdata")
+	jwtPath, _, err := makeJWTSecret(t)
+	if err != nil { t.Fatal(err) }
+	node, err := runGeth("./testdata", jwtPath, eth.ETH68)
 	if err != nil { t.Fatal(err) }
 	defer node.Close()
 	s, err := NewSuite(node.Server().Self(), "./testdata", "", "")
